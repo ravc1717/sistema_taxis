@@ -1,0 +1,1289 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Taxi Express SV</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+
+            margin: 0;
+
+            min-height: 100vh;
+
+            font-family: Arial, Helvetica, sans-serif;
+
+            color: white;
+
+            background:
+                radial-gradient(
+                    circle at 15% 20%,
+                    rgba(0, 188, 212, 0.16),
+                    transparent 28%
+                ),
+                radial-gradient(
+                    circle at 85% 75%,
+                    rgba(255, 193, 7, 0.10),
+                    transparent 28%
+                ),
+                linear-gradient(
+                    135deg,
+                    #06131b,
+                    #09232d,
+                    #0b303c,
+                    #06131b
+                );
+
+            overflow-x: hidden;
+        }
+
+
+        /* =====================================================
+           FONDO TECNOLÓGICO
+        ===================================================== */
+
+        body::before {
+
+            content: "";
+
+            position: fixed;
+
+            inset: 0;
+
+            pointer-events: none;
+
+            background-image:
+
+                linear-gradient(
+                    rgba(0, 188, 212, 0.035) 1px,
+                    transparent 1px
+                ),
+
+                linear-gradient(
+                    90deg,
+                    rgba(0, 188, 212, 0.035) 1px,
+                    transparent 1px
+                );
+
+            background-size: 45px 45px;
+
+            z-index: -1;
+        }
+
+
+        .container-principal {
+
+            width: 100%;
+
+            max-width: 1350px;
+
+            margin: auto;
+
+            padding: 0 25px;
+        }
+
+
+        /* =====================================================
+           TÍTULO
+        ===================================================== */
+
+        .hero {
+
+            text-align: center;
+
+            padding: 55px 0 30px;
+        }
+
+
+        .hero h1 {
+
+            font-size: clamp(40px, 6vw, 68px);
+
+            font-weight: 900;
+
+            letter-spacing: 2px;
+
+            margin-bottom: 15px;
+
+            background:
+                linear-gradient(
+                    90deg,
+                    #ffffff,
+                    #ffc107,
+                    #ffffff
+                );
+
+            -webkit-background-clip: text;
+
+            -webkit-text-fill-color: transparent;
+
+            text-shadow:
+                0 5px 20px rgba(0,0,0,0.5);
+        }
+
+
+        .hero p {
+
+            font-size: 21px;
+
+            line-height: 1.6;
+
+            color: #e9f7fa;
+
+            max-width: 850px;
+
+            margin: auto;
+        }
+
+
+        /* =====================================================
+           CARACTERÍSTICAS
+        ===================================================== */
+
+        .caracteristicas {
+
+            margin-top: 35px;
+        }
+
+
+        .card-custom {
+
+            height: 100%;
+
+            padding: 30px;
+
+            text-align: center;
+
+            border-radius: 22px;
+
+            background:
+                linear-gradient(
+                    145deg,
+                    #ffffff,
+                    #edf6f8
+                );
+
+            color: #111;
+
+            box-shadow:
+                0 12px 30px rgba(0,0,0,0.35);
+
+            position: relative;
+
+            overflow: hidden;
+        }
+
+
+        .card-custom::before {
+
+            content: "";
+
+            position: absolute;
+
+            top: 0;
+
+            left: 15%;
+
+            width: 70%;
+
+            height: 4px;
+
+            background: #ffc107;
+
+            border-radius: 10px;
+        }
+
+
+        .card-icon {
+
+            font-size: 48px;
+
+            margin-bottom: 15px;
+        }
+
+
+        .card-custom h3 {
+
+            color: #173b49;
+
+            font-size: 22px;
+
+            font-weight: bold;
+
+            margin-bottom: 12px;
+        }
+
+
+        .card-custom p {
+
+            color: #333;
+
+            line-height: 1.6;
+
+            margin: 0;
+
+            font-size: 16px;
+        }
+
+
+        /* =====================================================
+           EQUIPO
+        ===================================================== */
+
+        .equipo {
+
+            position: relative;
+
+            margin-top: 70px;
+
+            padding: 50px 40px;
+
+            border-radius: 30px;
+
+            background:
+                linear-gradient(
+                    135deg,
+                    rgba(3,22,30,0.95),
+                    rgba(5,45,57,0.88)
+                );
+
+            border:
+                1px solid rgba(0,188,212,0.35);
+
+            box-shadow:
+                0 20px 55px rgba(0,0,0,0.45);
+
+            overflow: hidden;
+        }
+
+
+        /* CIRCUITOS TECNOLÓGICOS */
+
+        .equipo::before {
+
+            content: "";
+
+            position: absolute;
+
+            inset: 0;
+
+            background-image:
+
+                linear-gradient(
+                    90deg,
+                    transparent 49%,
+                    rgba(0,188,212,0.07) 50%,
+                    transparent 51%
+                ),
+
+                linear-gradient(
+                    0deg,
+                    transparent 49%,
+                    rgba(0,188,212,0.07) 50%,
+                    transparent 51%
+                );
+
+            background-size: 55px 55px;
+
+            pointer-events: none;
+        }
+
+
+        .equipo-titulo {
+
+            position: relative;
+
+            z-index: 2;
+
+            text-align: center;
+
+            font-size: 42px;
+
+            font-weight: 900;
+
+            margin-bottom: 10px;
+        }
+
+
+        .linea-titulo {
+
+            position: relative;
+
+            z-index: 2;
+
+            width: 110px;
+
+            height: 4px;
+
+            margin: 15px auto 25px;
+
+            border-radius: 10px;
+
+            background: #ffc107;
+
+            box-shadow:
+                0 0 15px rgba(255,193,7,0.5);
+        }
+
+
+        .equipo-descripcion {
+
+            position: relative;
+
+            z-index: 2;
+
+            max-width: 900px;
+
+            margin: auto;
+
+            text-align: center;
+
+            line-height: 1.7;
+
+            font-size: 17px;
+
+            color: #e5f4f7;
+        }
+
+
+        /* =====================================================
+           TARJETAS DE PERSONAS
+        ===================================================== */
+
+        .persona {
+
+            position: relative;
+
+            z-index: 2;
+
+            height: 100%;
+
+            padding: 25px;
+
+            border-radius: 24px;
+
+            background:
+                linear-gradient(
+                    145deg,
+                    #ffffff,
+                    #edf5f7
+                );
+
+            color: #111;
+
+            box-shadow:
+                0 12px 30px rgba(0,0,0,0.40);
+
+            border:
+                1px solid rgba(255,255,255,0.8);
+
+            overflow: hidden;
+
+            transition: 0.3s ease;
+        }
+
+
+        .persona:hover {
+
+            transform: translateY(-6px);
+
+            box-shadow:
+                0 20px 45px rgba(0,0,0,0.45);
+        }
+
+
+        .persona::before {
+
+            content: "";
+
+            position: absolute;
+
+            top: 0;
+
+            left: 0;
+
+            width: 100%;
+
+            height: 5px;
+
+            background:
+                linear-gradient(
+                    90deg,
+                    #ffc107,
+                    #00bcd4
+                );
+        }
+
+
+        .persona h3 {
+
+            color: #173b49;
+
+            text-align: center;
+
+            font-size: 22px;
+
+            font-weight: bold;
+
+            margin-bottom: 10px;
+        }
+
+
+        .cargo {
+
+            text-align: center;
+
+            color: #b27c00;
+
+            font-size: 16px;
+
+            font-weight: bold;
+
+            line-height: 1.5;
+
+            margin-bottom: 20px;
+        }
+
+
+        /* =====================================================
+           FOTOGRAFÍAS
+        ===================================================== */
+
+        .fotos-equipo {
+
+            margin-top: 15px;
+
+            margin-bottom: 22px;
+        }
+
+
+        .foto-natural {
+
+            position: relative;
+
+            width: 100%;
+
+            height: 215px;
+
+            padding: 12px;
+
+            display: flex;
+
+            justify-content: center;
+
+            align-items: center;
+
+            overflow: hidden;
+
+            border-radius: 18px;
+
+            background:
+
+                radial-gradient(
+                    circle at 20% 20%,
+                    rgba(0,188,212,0.18),
+                    transparent 35%
+                ),
+
+                radial-gradient(
+                    circle at 80% 80%,
+                    rgba(255,193,7,0.10),
+                    transparent 35%
+                ),
+
+                linear-gradient(
+                    135deg,
+                    #06151d,
+                    #0b2935,
+                    #061820
+                );
+
+            border:
+                1px solid rgba(0,188,212,0.45);
+
+            box-shadow:
+                0 8px 20px rgba(0,0,0,0.40);
+        }
+
+
+        /* =====================================================
+           CIRCUITOS DEL MARCO
+        ===================================================== */
+
+        .foto-natural::before {
+
+            content: "";
+
+            position: absolute;
+
+            inset: 0;
+
+            background-image:
+
+                linear-gradient(
+                    90deg,
+                    transparent 48%,
+                    rgba(0,188,212,0.09) 49%,
+                    transparent 50%
+                ),
+
+                linear-gradient(
+                    0deg,
+                    transparent 48%,
+                    rgba(0,188,212,0.09) 49%,
+                    transparent 50%
+                );
+
+            background-size: 32px 32px;
+
+            opacity: 0.8;
+
+            pointer-events: none;
+        }
+
+
+        /* =====================================================
+           MUÑECO DE ANALISTA
+        ===================================================== */
+
+        .foto-emilton::after {
+
+            content: "👨‍💼  ANALISTA";
+
+            position: absolute;
+
+            bottom: 5px;
+
+            left: 10px;
+
+            font-size: 10px;
+
+            font-weight: bold;
+
+            letter-spacing: 1px;
+
+            color: rgba(255,255,255,0.75);
+
+            text-shadow:
+                0 1px 4px rgba(0,0,0,0.8);
+
+            z-index: 2;
+        }
+
+
+        /* =====================================================
+           MUÑECO DE PROGRAMADOR
+        ===================================================== */
+
+        .foto-rodrigo::after {
+
+            content: "👨‍💻  PROGRAMADOR";
+
+            position: absolute;
+
+            bottom: 5px;
+
+            left: 10px;
+
+            font-size: 10px;
+
+            font-weight: bold;
+
+            letter-spacing: 1px;
+
+            color: rgba(255,255,255,0.75);
+
+            text-shadow:
+                0 1px 4px rgba(0,0,0,0.8);
+
+            z-index: 2;
+        }
+
+
+        /* =====================================================
+           FOTOGRAFÍAS ORIGINALES
+        ===================================================== */
+
+        .foto-natural img {
+
+            position: relative;
+
+            z-index: 3;
+
+            width: auto;
+
+            max-width: 90%;
+
+            height: 185px;
+
+            object-fit: contain;
+
+            object-position: center;
+
+            display: block;
+
+            border-radius: 12px;
+
+            background: white;
+
+            padding: 3px;
+
+            box-shadow:
+                0 7px 18px rgba(0,0,0,0.50);
+        }
+
+
+        /* =====================================================
+           DESCRIPCIONES
+        ===================================================== */
+
+        .persona-descripcion {
+
+            color: #333;
+
+            font-size: 15px;
+
+            line-height: 1.7;
+
+            text-align: justify;
+
+            margin-bottom: 0;
+        }
+
+
+        .formacion {
+
+            margin-top: 20px;
+
+            padding: 12px 15px;
+
+            border-radius: 12px;
+
+            background:
+                rgba(0,188,212,0.08);
+
+            border-left:
+                4px solid #00a6bb;
+
+            color: #174554;
+
+            font-size: 14px;
+
+            line-height: 1.5;
+
+            text-align: center;
+
+            font-weight: 600;
+        }
+
+
+        /* =====================================================
+           BOTÓN
+        ===================================================== */
+
+        .boton-sistema {
+
+            margin-top: 45px;
+
+            text-align: center;
+        }
+
+
+        .btn-sistema {
+
+            display: inline-block;
+
+            padding: 14px 38px;
+
+            border-radius: 14px;
+
+            background:
+                linear-gradient(
+                    135deg,
+                    #ffc107,
+                    #ffca2c
+                );
+
+            color: #111;
+
+            font-size: 19px;
+
+            font-weight: bold;
+
+            text-decoration: none;
+
+            box-shadow:
+                0 8px 20px rgba(0,0,0,0.35);
+
+            transition: 0.3s ease;
+        }
+
+
+        .btn-sistema:hover {
+
+            transform: translateY(-4px);
+
+            color: #000;
+
+            box-shadow:
+                0 12px 28px rgba(0,0,0,0.45);
+        }
+
+
+        /* =====================================================
+           FOOTER
+        ===================================================== */
+
+        .footer {
+
+            margin-top: 45px;
+
+            padding: 30px;
+
+            text-align: center;
+
+            border-top:
+                1px solid rgba(255,255,255,0.15);
+        }
+
+
+        .footer h5 {
+
+            margin-bottom: 8px;
+
+            font-weight: bold;
+        }
+
+
+        .footer p {
+
+            margin: 0;
+
+            opacity: 0.8;
+
+            font-size: 14px;
+        }
+
+
+        /* =====================================================
+           TABLET
+        ===================================================== */
+
+        @media (max-width: 992px) {
+
+            .foto-natural {
+
+                height: 205px;
+            }
+
+            .foto-natural img {
+
+                height: 175px;
+            }
+
+        }
+
+
+        /* =====================================================
+           CELULAR
+        ===================================================== */
+
+        @media (max-width: 768px) {
+
+            .container-principal {
+
+                padding: 0 12px;
+            }
+
+
+            .hero {
+
+                padding-top: 35px;
+            }
+
+
+            .hero h1 {
+
+                font-size: 36px;
+            }
+
+
+            .hero p {
+
+                font-size: 17px;
+            }
+
+
+            .equipo {
+
+                padding: 35px 15px;
+
+                border-radius: 22px;
+            }
+
+
+            .equipo-titulo {
+
+                font-size: 30px;
+            }
+
+
+            .persona {
+
+                padding: 20px;
+            }
+
+
+            .foto-natural {
+
+                height: 200px;
+
+                padding: 9px;
+            }
+
+
+            .foto-natural img {
+
+                height: 170px;
+
+                max-width: 92%;
+            }
+
+        }
+
+
+        /* =====================================================
+           CELULARES PEQUEÑOS
+        ===================================================== */
+
+        @media (max-width: 480px) {
+
+            .hero h1 {
+
+                font-size: 30px;
+            }
+
+
+            .foto-natural {
+
+                height: 185px;
+            }
+
+
+            .foto-natural img {
+
+                height: 155px;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+<div class="container-principal">
+
+
+    <!-- =====================================================
+         ENCABEZADO
+    ===================================================== -->
+
+    <section class="hero">
+
+        <h1>
+            🚖 TAXI EXPRESS SV
+        </h1>
+
+        <p>
+
+            Servicio Inteligente de Transporte Seguro,
+            <br>
+
+            Rápido y Confiable las 24 Horas.
+
+        </p>
+
+    </section>
+
+
+
+    <!-- =====================================================
+         CARACTERÍSTICAS
+    ===================================================== -->
+
+    <section class="caracteristicas">
+
+        <div class="row g-4">
+
+
+            <div class="col-lg-4 col-md-6">
+
+                <div class="card-custom">
+
+                    <div class="card-icon">
+                        🚕
+                    </div>
+
+                    <h3>
+                        10 Taxis Disponibles
+                    </h3>
+
+                    <p>
+
+                        Contamos con una flota moderna
+                        lista para atender viajes en toda
+                        la ciudad.
+
+                    </p>
+
+                </div>
+
+            </div>
+
+
+
+            <div class="col-lg-4 col-md-6">
+
+                <div class="card-custom">
+
+                    <div class="card-icon">
+                        👨‍✈️
+                    </div>
+
+                    <h3>
+                        Conductores Certificados
+                    </h3>
+
+                    <p>
+
+                        Personal capacitado profesionalmente
+                        con experiencia para brindar seguridad
+                        y confianza a nuestros clientes.
+
+                    </p>
+
+                </div>
+
+            </div>
+
+
+
+            <div class="col-lg-4 col-md-12">
+
+                <div class="card-custom">
+
+                    <div class="card-icon">
+                        📍
+                    </div>
+
+                    <h3>
+                        GPS en Tiempo Real
+                    </h3>
+
+                    <p>
+
+                        Seguimiento de rutas y ubicación
+                        de los taxis en vivo mediante
+                        nuestro sistema inteligente.
+
+                    </p>
+
+                </div>
+
+            </div>
+
+
+        </div>
+
+    </section>
+
+
+
+    <!-- =====================================================
+         EQUIPO DEL PROYECTO
+    ===================================================== -->
+
+    <section class="equipo">
+
+
+        <h2 class="equipo-titulo">
+
+            👨‍💻 Equipo del Proyecto
+
+        </h2>
+
+
+        <div class="linea-titulo"></div>
+
+
+        <p class="equipo-descripcion">
+
+            Profesionales responsables del análisis,
+            documentación, arquitectura y desarrollo
+            del Sistema Inteligente de Taxis.
+
+            <br><br>
+
+            Estudiantes universitarios de Ingeniería en Computación,
+            con formación y preparación profesional orientada al
+            desarrollo de soluciones tecnológicas, análisis de
+            sistemas y aplicación de buenas prácticas de ingeniería
+            de software.
+
+        </p>
+
+
+
+        <div class="row g-4 mt-3">
+
+
+            <!-- =================================================
+                 EMILTON
+            ================================================== -->
+
+            <div class="col-lg-6">
+
+                <div class="persona">
+
+
+                    <h3>
+
+                        Emilton Daniel Alvarenga Flores
+
+                    </h3>
+
+
+                    <p class="cargo">
+
+                        📋 Analista de Requerimientos
+                        y Documentación
+
+                    </p>
+
+
+                    <!-- FOTOS DE EMILTON -->
+
+                    <div class="row g-3 fotos-equipo">
+
+
+                        <div class="col-6">
+
+                            <div class="foto-natural foto-emilton">
+
+                                <img src="/images/emilton.jpeg"
+                                     alt="">
+
+                            </div>
+
+                        </div>
+
+
+                        <div class="col-6">
+
+                            <div class="foto-natural foto-emilton">
+
+                                <img src="/images/emilton2.jpeg"
+                                     alt="">
+
+                            </div>
+
+                        </div>
+
+
+                    </div>
+
+
+                    <p class="persona-descripcion">
+
+                        Profesional encargado del análisis
+                        de requerimientos y documentación
+                        del proyecto.
+
+                        <br><br>
+
+                        Su función comprende el levantamiento
+                        de necesidades funcionales, análisis
+                        de procesos y organización de la
+                        documentación necesaria para orientar
+                        correctamente el desarrollo del sistema.
+
+                    </p>
+
+
+                    <div class="formacion">
+
+                        🎓 Estudiante universitario de Ingeniería
+                        en Computación, con formación profesional
+                        en el área de análisis de sistemas,
+                        documentación y desarrollo de soluciones
+                        tecnológicas.
+
+                    </div>
+
+
+                </div>
+
+            </div>
+
+
+
+            <!-- =================================================
+                 RODRIGO
+            ================================================== -->
+
+            <div class="col-lg-6">
+
+                <div class="persona">
+
+
+                    <h3>
+
+                        Rodrigo Augusto Valdez Campos
+
+                    </h3>
+
+
+                    <p class="cargo">
+
+                        💻 Arquitecto y Desarrollador
+                        del Sistema
+
+                    </p>
+
+
+                    <!-- FOTOS DE RODRIGO -->
+
+                    <div class="row g-3 fotos-equipo">
+
+
+                        <div class="col-6">
+
+                            <div class="foto-natural foto-rodrigo">
+
+                                <img src="/images/rodrigo.jpeg"
+                                     alt="">
+
+                            </div>
+
+                        </div>
+
+
+                        <div class="col-6">
+
+                            <div class="foto-natural foto-rodrigo">
+
+                                <img src="/images/rodrigo2.jpeg"
+                                     alt="">
+
+                            </div>
+
+                        </div>
+
+
+                    </div>
+
+
+                    <p class="persona-descripcion">
+
+                        Profesional responsable de la arquitectura
+                        y desarrollo del Sistema Inteligente
+                        de Taxis.
+
+                        <br><br>
+
+                        Su función comprende el diseño de la
+                        arquitectura de software, desarrollo de
+                        funcionalidades, integración de tecnologías,
+                        implementación de la solución y coordinación
+                        técnica para garantizar un sistema seguro,
+                        funcional y escalable.
+
+                    </p>
+
+
+                    <div class="formacion">
+
+                        🎓 Estudiante universitario de Ingeniería
+                        en Computación, con formación profesional
+                        orientada a arquitectura de software,
+                        programación, integración tecnológica
+                        y desarrollo de sistemas.
+
+                    </div>
+
+
+                </div>
+
+            </div>
+
+
+        </div>
+
+    </section>
+
+
+
+    <!-- =====================================================
+         BOTÓN
+    ===================================================== -->
+
+    <div class="boton-sistema">
+
+        <a href="/" class="btn-sistema">
+
+            🚖 Ingresar al Sistema
+
+        </a>
+
+    </div>
+
+
+
+    <!-- =====================================================
+         FOOTER
+    ===================================================== -->
+
+    <footer class="footer">
+
+        <h5>
+
+            🛡️ Sistema Inteligente de Taxis © 2026
+
+        </h5>
+
+
+        <p>
+
+            Tecnología, seguridad y transporte profesional.
+
+        </p>
+
+    </footer>
+
+
+</div>
+
+
+</body>
+
+</html>
