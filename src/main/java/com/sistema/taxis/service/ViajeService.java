@@ -1,68 +1,77 @@
+
 package com.sistema.taxis.service;
+
+import java.util.List;
+
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.sistema.taxis.model.Viaje;
 import com.sistema.taxis.repository.ViajeRepository;
 
-import org.springframework.stereotype.Service;
-
-import java.util.List;
-
 @Service
 public class ViajeService {
 
-    private final ViajeRepository repo;
+    private final ViajeRepository repository;
 
-    public ViajeService(ViajeRepository repo) {
-        this.repo = repo;
+    public ViajeService(ViajeRepository repository) {
+        this.repository = repository;
     }
 
-    // ==================================
-    // LISTAR VIAJES
-    // ==================================
-
+    @Transactional(readOnly = true)
     public List<Viaje> listar() {
-
-        return repo.findAll();
+        return repository.findAll();
     }
 
-    // ==================================
-    // GUARDAR
-    // ==================================
+    /*
+     * Guardar un viaje nuevo o actualizar uno existente.
+     */
+    @Transactional
+    public Viaje guardar(Viaje viaje) {
 
-    public Viaje guardar(Viaje v) {
-
-        if (v.getEstado() == null ||
-            v.getEstado().isBlank()) {
-
-            v.setEstado("PENDIENTE");
+        if (viaje == null) {
+            throw new IllegalArgumentException(
+                "No se puede guardar un viaje nulo."
+            );
         }
 
-        return repo.save(v);
+        System.out.println(
+            "Preparando viaje para guardar. "
+            + "Origen: " + viaje.getOrigen()
+            + " | Coordenadas del origen: " + viaje.getOrigenLatLng()
+            + " | Destino: " + viaje.getDestino()
+            + " | Coordenadas del destino: " + viaje.getDestinoLatLng()
+        );
+
+        Viaje guardado = repository.save(viaje);
+
+        System.out.println(
+            "Viaje guardado en MySQL. ID: " + guardado.getId()
+            + " | Origen: " + guardado.getOrigenLatLng()
+            + " | Destino: " + guardado.getDestinoLatLng()
+        );
+
+        return guardado;
     }
 
-    // ==================================
-    // ELIMINAR
-    // ==================================
+    @Transactional(readOnly = true)
+    public Viaje buscarPorId(Long id) {
+        return repository.findById(id).orElse(null);
+    }
 
+    @Transactional
+    public void cambiarEstado(Long id, String estado) {
+
+        Viaje viaje = buscarPorId(id);
+
+        if (viaje != null) {
+            viaje.setEstado(estado);
+            repository.save(viaje);
+        }
+    }
+
+    @Transactional
     public void eliminar(Long id) {
-
-        repo.deleteById(id);
-    }
-
-    // ==================================
-    // CAMBIAR ESTADO
-    // ==================================
-
-    public void cambiarEstado(
-            Long id,
-            String estado
-    ) {
-
-        repo.findById(id).ifPresent(v -> {
-
-            v.setEstado(estado);
-
-            repo.save(v);
-        });
+        repository.deleteById(id);
     }
 }

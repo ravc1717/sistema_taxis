@@ -1,0 +1,1294 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Taxi Express SV - Solicitar Taxi</title>
+
+
+    <!-- ================================================= -->
+    <!-- BOOTSTRAP -->
+    <!-- ================================================= -->
+
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+        rel="stylesheet">
+
+
+    <!-- ================================================= -->
+    <!-- LEAFLET -->
+    <!-- ================================================= -->
+
+    <link
+        rel="stylesheet"
+        href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+
+    <style>
+
+        body {
+            background: #f5f5f5;
+        }
+
+        .container {
+            margin-top: 30px;
+            margin-bottom: 40px;
+        }
+
+        #map {
+            height: 500px;
+            width: 100%;
+            border-radius: 15px;
+            margin-top: 20px;
+        }
+
+        .infoRuta {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-top: 20px;
+            font-size: 18px;
+            box-shadow: 0 2px 8px rgba(0,0,0,.10);
+        }
+
+        .infoRuta div {
+            margin-bottom: 8px;
+        }
+
+        .titulo {
+            font-weight: bold;
+        }
+
+        .resultado {
+            font-weight: bold;
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+<div class="container">
+
+
+    <!-- ================================================= -->
+    <!-- TITULO -->
+    <!-- ================================================= -->
+
+    <h2 class="text-center mb-4">
+
+        🚖 Taxi Express SV
+
+    </h2>
+
+
+    <h3 class="mb-4">
+
+        Solicitar Taxi
+
+    </h3>
+
+
+    <!-- ================================================= -->
+    <!-- FORMULARIO -->
+    <!-- ================================================= -->
+
+    <form
+        id="formSolicitud"
+        method="post"
+        th:action="@{/solicitud/guardar}">
+
+
+        <!-- CSRF -->
+
+        <input
+            type="hidden"
+
+
+        <!-- ================================================= -->
+        <!-- CLIENTE -->
+        <!-- ================================================= -->
+
+        <label class="form-label">
+
+            Cliente
+
+        </label>
+
+        <input
+            class="form-control mb-3"
+            type="text"
+            name="cliente"
+            required>
+
+
+        <!-- ================================================= -->
+        <!-- ORIGEN -->
+        <!-- ================================================= -->
+
+        <label class="form-label">
+
+            Origen
+
+        </label>
+
+        <input
+            id="origen"
+            name="origen"
+            class="form-control"
+            type="text"
+            placeholder="Ej. San Salvador"
+            autocomplete="off"
+            required>
+
+
+        <!-- ================================================= -->
+        <!-- DESTINO -->
+        <!-- ================================================= -->
+
+        <label class="form-label mt-3">
+
+            Destino
+
+        </label>
+
+        <input
+            id="destino"
+            name="destino"
+            class="form-control"
+            type="text"
+            placeholder="Ej. Santa Tecla"
+            autocomplete="off"
+            required>
+
+
+        <!-- ================================================= -->
+        <!-- FORMA DE PAGO -->
+        <!-- ================================================= -->
+
+        <label class="form-label mt-3">
+
+            Forma de pago
+
+        </label>
+
+        <select
+            class="form-select"
+            name="formaPago"
+            required>
+
+            <option value="">
+
+                Seleccione
+
+            </option>
+
+            <option value="Efectivo">
+
+                💵 Efectivo
+
+            </option>
+
+            <option value="Tarjeta">
+
+                💳 Tarjeta
+
+            </option>
+
+        </select>
+
+
+        <!-- ================================================= -->
+        <!-- CONDUCTOR -->
+        <!-- ================================================= -->
+
+        <label class="form-label mt-3">
+
+            Conductor
+
+        </label>
+
+        <select
+            class="form-select"
+            name="conductor"
+            required>
+
+            <option value="">
+
+                Seleccione un conductor
+
+            </option>
+
+            <option value="Carlos Pérez | Toyota Corolla">
+
+                Carlos Pérez | Toyota Corolla
+
+            </option>
+
+            <option value="José Ramírez | Honda Civic">
+
+                José Ramírez | Honda Civic
+
+            </option>
+
+            <option value="Luis Gómez | Hyundai Elantra">
+
+                Luis Gómez | Hyundai Elantra
+
+            </option>
+
+            <option value="Mario Cruz | Nissan Versa">
+
+                Mario Cruz | Nissan Versa
+
+            </option>
+
+            <option value="Pedro Martínez | Kia Rio">
+
+                Pedro Martínez | Kia Rio
+
+            </option>
+
+            <option value="Juan Hernández | Chevrolet Aveo">
+
+                Juan Hernández | Chevrolet Aveo
+
+            </option>
+
+            <option value="Ricardo López | Nissan Sentra">
+
+                Ricardo López | Nissan Sentra
+
+            </option>
+
+            <option value="Andrés Flores | Hyundai Accent">
+
+                Andrés Flores | Hyundai Accent
+
+            </option>
+
+            <option value="Kevin Castro | Suzuki Dzire">
+
+                Kevin Castro | Suzuki Dzire
+
+            </option>
+
+            <option value="Óscar Rivera | Mazda 3">
+
+                Óscar Rivera | Mazda 3
+
+            </option>
+
+        </select>
+
+
+        <!-- ================================================= -->
+        <!-- PRECIO -->
+        <!-- ================================================= -->
+
+        <label class="form-label mt-3">
+
+            Precio
+
+        </label>
+
+        <input
+            type="number"
+            name="precio"
+            value="10"
+            class="form-control">
+
+
+        <!-- ================================================= -->
+        <!-- COORDENADAS -->
+        <!-- ================================================= -->
+
+        <input
+            type="hidden"
+            id="clienteLat"
+            name="clienteLat">
+
+        <input
+            type="hidden"
+            id="clienteLng"
+            name="clienteLng">
+
+        <input
+            type="hidden"
+            id="destinoLat"
+            name="destinoLat">
+
+        <input
+            type="hidden"
+            id="destinoLng"
+            name="destinoLng">
+
+
+        <!-- ================================================= -->
+        <!-- BOTONES -->
+        <!-- ================================================= -->
+
+        <div class="mt-3">
+
+            <button
+                type="button"
+                id="btnUbicacion"
+                class="btn btn-primary">
+
+                📍 Obtener ubicación
+
+            </button>
+
+
+            <button
+                type="button"
+                id="btnRuta"
+                class="btn btn-warning">
+
+                🗺️ Calcular ruta
+
+            </button>
+
+        </div>
+
+
+        <!-- ================================================= -->
+        <!-- INFORMACIÓN DE RUTA -->
+        <!-- ================================================= -->
+
+        <div class="infoRuta">
+
+
+            <div>
+
+                📏 Distancia:
+
+                <span
+                    id="distancia"
+                    class="resultado">
+
+                    0 km
+
+                </span>
+
+            </div>
+
+
+            <div>
+
+                ⏱ Tiempo:
+
+                <span
+                    id="tiempo"
+                    class="resultado">
+
+                    0 min
+
+                </span>
+
+            </div>
+
+
+            <div>
+
+                🚕 Estado:
+
+                <span
+                    id="estado"
+                    class="resultado">
+
+                    Esperando solicitud...
+
+                </span>
+
+            </div>
+
+
+        </div>
+
+
+        <!-- ================================================= -->
+        <!-- MAPA -->
+        <!-- ================================================= -->
+
+        <div id="map"></div>
+
+
+        <!-- ================================================= -->
+        <!-- SOLICITAR -->
+        <!-- ================================================= -->
+
+        <button
+            type="submit"
+            class="btn btn-success btn-lg w-100 mt-3">
+
+            🚖 Solicitar Taxi
+
+        </button>
+
+
+    </form>
+
+
+</div>
+
+
+
+<!-- ===================================================== -->
+<!-- LEAFLET -->
+<!-- ===================================================== -->
+
+<script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js">
+</script>
+
+
+
+<!-- ===================================================== -->
+<!-- JAVASCRIPT -->
+<!-- ===================================================== -->
+
+<script>
+
+document.addEventListener(
+    "DOMContentLoaded",
+    function () {
+
+
+        console.log(
+            "🚖 Taxi Express iniciado"
+        );
+
+
+        // =================================================
+        // ELEMENTOS
+        // =================================================
+
+        const origen =
+            document.getElementById("origen");
+
+        const destino =
+            document.getElementById("destino");
+
+        const distancia =
+            document.getElementById("distancia");
+
+        const tiempo =
+            document.getElementById("tiempo");
+
+        const estado =
+            document.getElementById("estado");
+
+        const btnRuta =
+            document.getElementById("btnRuta");
+
+        const btnUbicacion =
+            document.getElementById("btnUbicacion");
+
+        const clienteLat =
+            document.getElementById("clienteLat");
+
+        const clienteLng =
+            document.getElementById("clienteLng");
+
+        const destinoLat =
+            document.getElementById("destinoLat");
+
+        const destinoLng =
+            document.getElementById("destinoLng");
+
+
+        // =================================================
+        // MAPA
+        // =================================================
+
+        const mapa =
+            L.map("map").setView(
+                [13.6929, -89.2182],
+                13
+            );
+
+
+        L.tileLayer(
+            "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+            {
+                maxZoom: 19,
+                attribution: "© OpenStreetMap"
+            }
+        ).addTo(mapa);
+
+
+        // =================================================
+        // VARIABLES
+        // =================================================
+
+        let coordenadasOrigen = null;
+
+        let coordenadasDestino = null;
+
+        let marcadorOrigen = null;
+
+        let marcadorDestino = null;
+
+        let lineaRuta = null;
+
+        let temporizador = null;
+
+
+        // =================================================
+        // ESTADO
+        // =================================================
+
+        function mostrarEstado(texto) {
+
+            estado.innerText = texto;
+
+            console.log(
+                "ESTADO:",
+                texto
+            );
+
+        }
+
+
+        // =================================================
+        // BUSCAR LUGAR
+        // =================================================
+
+        async function buscarLugar(texto) {
+
+
+            const url =
+                "https://nominatim.openstreetmap.org/search" +
+                "?format=json" +
+                "&limit=1" +
+                "&countrycodes=sv" +
+                "&q=" +
+                encodeURIComponent(
+                    texto + ", El Salvador"
+                );
+
+
+            try {
+
+
+                const respuesta =
+                    await fetch(url);
+
+
+                if (!respuesta.ok) {
+
+                    throw new Error(
+                        "Error HTTP " +
+                        respuesta.status
+                    );
+
+                }
+
+
+                const datos =
+                    await respuesta.json();
+
+
+                console.log(
+                    "Resultado:",
+                    datos
+                );
+
+
+                if (
+                    !datos ||
+                    datos.length === 0
+                ) {
+
+                    return null;
+
+                }
+
+
+                return {
+
+                    lat:
+                        parseFloat(
+                            datos[0].lat
+                        ),
+
+                    lng:
+                        parseFloat(
+                            datos[0].lon
+                        )
+
+                };
+
+
+            } catch (error) {
+
+
+                console.error(
+                    "Error buscando:",
+                    error
+                );
+
+
+                return null;
+
+            }
+
+        }
+
+
+        // =================================================
+        // CALCULAR RUTA
+        // =================================================
+
+        async function calcularRuta() {
+
+
+            const textoOrigen =
+                origen.value.trim();
+
+            const textoDestino =
+                destino.value.trim();
+
+
+            if (
+                textoOrigen.length < 3 ||
+                textoDestino.length < 3
+            ) {
+
+                mostrarEstado(
+                    "✏️ Escribe origen y destino"
+                );
+
+                return;
+
+            }
+
+
+            mostrarEstado(
+                "🔎 Buscando lugares..."
+            );
+
+
+            distancia.innerText =
+                "Calculando...";
+
+
+            tiempo.innerText =
+                "Calculando...";
+
+
+            // =============================================
+            // ORIGEN
+            // =============================================
+
+            const lugarOrigen =
+                await buscarLugar(
+                    textoOrigen
+                );
+
+
+            if (!lugarOrigen) {
+
+
+                distancia.innerText =
+                    "No encontrado";
+
+
+                tiempo.innerText =
+                    "No disponible";
+
+
+                mostrarEstado(
+                    "❌ No se encontró el origen"
+                );
+
+
+                return;
+
+            }
+
+
+            coordenadasOrigen = [
+
+                lugarOrigen.lat,
+
+                lugarOrigen.lng
+
+            ];
+
+
+            // =============================================
+            // DESTINO
+            // =============================================
+
+            const lugarDestino =
+                await buscarLugar(
+                    textoDestino
+                );
+
+
+            if (!lugarDestino) {
+
+
+                distancia.innerText =
+                    "No encontrado";
+
+
+                tiempo.innerText =
+                    "No disponible";
+
+
+                mostrarEstado(
+                    "❌ No se encontró el destino"
+                );
+
+
+                return;
+
+            }
+
+
+            coordenadasDestino = [
+
+                lugarDestino.lat,
+
+                lugarDestino.lng
+
+            ];
+
+
+            // =============================================
+            // GUARDAR COORDENADAS
+            // =============================================
+
+            clienteLat.value =
+                coordenadasOrigen[0];
+
+            clienteLng.value =
+                coordenadasOrigen[1];
+
+            destinoLat.value =
+                coordenadasDestino[0];
+
+            destinoLng.value =
+                coordenadasDestino[1];
+
+
+            // =============================================
+            // CREAR MARCADOR ORIGEN
+            // =============================================
+
+            if (marcadorOrigen) {
+
+                mapa.removeLayer(
+                    marcadorOrigen
+                );
+
+            }
+
+
+            marcadorOrigen =
+                L.marker(
+                    coordenadasOrigen
+                )
+                .addTo(mapa)
+                .bindPopup(
+                    "📍 Origen"
+                );
+
+
+            // =============================================
+            // CREAR MARCADOR DESTINO
+            // =============================================
+
+            if (marcadorDestino) {
+
+                mapa.removeLayer(
+                    marcadorDestino
+                );
+
+            }
+
+
+            marcadorDestino =
+                L.marker(
+                    coordenadasDestino
+                )
+                .addTo(mapa)
+                .bindPopup(
+                    "🏁 Destino"
+                );
+
+
+            // =============================================
+            // CONSULTAR OSRM
+            // =============================================
+
+            mostrarEstado(
+                "🗺️ Calculando ruta..."
+            );
+
+
+            const urlRuta =
+                "https://router.project-osrm.org/route/v1/driving/" +
+
+                coordenadasOrigen[1] +
+                "," +
+                coordenadasOrigen[0] +
+
+                ";" +
+
+                coordenadasDestino[1] +
+                "," +
+                coordenadasDestino[0] +
+
+                "?overview=full&geometries=geojson";
+
+
+            try {
+
+
+                const respuestaRuta =
+                    await fetch(urlRuta);
+
+
+                if (!respuestaRuta.ok) {
+
+                    throw new Error(
+                        "Error en servidor de rutas"
+                    );
+
+                }
+
+
+                const datos =
+                    await respuestaRuta.json();
+
+
+                if (
+                    datos.code !== "Ok" ||
+                    !datos.routes ||
+                    datos.routes.length === 0
+                ) {
+
+                    throw new Error(
+                        "Ruta no encontrada"
+                    );
+
+                }
+
+
+                const ruta =
+                    datos.routes[0];
+
+
+                // =========================================
+                // DISTANCIA REAL
+                // =========================================
+
+                const km =
+                    ruta.distance / 1000;
+
+
+                distancia.innerText =
+                    km.toFixed(2) +
+                    " km";
+
+
+                // =========================================
+                // TIEMPO
+                // =========================================
+
+                const minutos =
+                    Math.round(
+                        ruta.duration / 60
+                    );
+
+
+                tiempo.innerText =
+                    minutos +
+                    " min";
+
+
+                // =========================================
+                // DIBUJAR RUTA
+                // =========================================
+
+                const puntos =
+                    ruta.geometry.coordinates.map(
+                        function (punto) {
+
+                            return [
+                                punto[1],
+                                punto[0]
+                            ];
+
+                        }
+                    );
+
+
+                if (lineaRuta) {
+
+                    mapa.removeLayer(
+                        lineaRuta
+                    );
+
+                }
+
+
+                lineaRuta =
+                    L.polyline(
+                        puntos,
+                        {
+                            weight: 6
+                        }
+                    )
+                    .addTo(mapa);
+
+
+                // =========================================
+                // CENTRAR MAPA
+                // =========================================
+
+                mapa.fitBounds(
+                    lineaRuta.getBounds(),
+                    {
+                        padding: [30, 30]
+                    }
+                );
+
+
+                // =========================================
+                // ESTADO
+                // =========================================
+
+                mostrarEstado(
+                    "✅ Ruta calculada correctamente"
+                );
+
+
+            } catch (error) {
+
+
+                console.error(
+                    "Error calculando ruta:",
+                    error
+                );
+
+
+                mostrarEstado(
+                    "⚠️ Lugares encontrados, pero no se pudo calcular la ruta"
+                );
+
+
+            }
+
+        }
+
+
+        // =================================================
+        // AL ESCRIBIR ORIGEN
+        // =================================================
+
+        origen.addEventListener(
+            "input",
+            function () {
+
+
+                clearTimeout(
+                    temporizador
+                );
+
+
+                mostrarEstado(
+                    "✏️ Escribiendo origen..."
+                );
+
+
+                distancia.innerText =
+                    "Esperando...";
+
+
+                tiempo.innerText =
+                    "Esperando...";
+
+
+                temporizador =
+                    setTimeout(
+                        function () {
+
+
+                            if (
+                                origen.value.trim().length >= 3 &&
+                                destino.value.trim().length >= 3
+                            ) {
+
+                                calcularRuta();
+
+                            }
+
+
+                        },
+                        1000
+                    );
+
+            }
+        );
+
+
+        // =================================================
+        // AL ESCRIBIR DESTINO
+        // =================================================
+
+        destino.addEventListener(
+            "input",
+            function () {
+
+
+                clearTimeout(
+                    temporizador
+                );
+
+
+                mostrarEstado(
+                    "✏️ Escribiendo destino..."
+                );
+
+
+                distancia.innerText =
+                    "Esperando...";
+
+
+                tiempo.innerText =
+                    "Esperando...";
+
+
+                temporizador =
+                    setTimeout(
+                        function () {
+
+
+                            if (
+                                origen.value.trim().length >= 3 &&
+                                destino.value.trim().length >= 3
+                            ) {
+
+                                calcularRuta();
+
+                            }
+
+
+                        },
+                        1000
+                    );
+
+            }
+        );
+
+
+        // =================================================
+        // BOTÓN RUTA
+        // =================================================
+
+        btnRuta.addEventListener(
+            "click",
+            function () {
+
+                calcularRuta();
+
+            }
+        );
+
+
+        // =================================================
+        // GPS
+        // =================================================
+
+        btnUbicacion.addEventListener(
+            "click",
+            function () {
+
+
+                if (
+                    !navigator.geolocation
+                ) {
+
+                    mostrarEstado(
+                        "❌ GPS no disponible"
+                    );
+
+                    return;
+
+                }
+
+
+                mostrarEstado(
+                    "📍 Obteniendo ubicación..."
+                );
+
+
+                navigator.geolocation.getCurrentPosition(
+
+                    function (position) {
+
+
+                        const lat =
+                            position.coords.latitude;
+
+                        const lng =
+                            position.coords.longitude;
+
+
+                        coordenadasOrigen = [
+                            lat,
+                            lng
+                        ];
+
+
+                        clienteLat.value =
+                            lat;
+
+                        clienteLng.value =
+                            lng;
+
+
+                        origen.value =
+                            "Mi ubicación actual";
+
+
+                        if (marcadorOrigen) {
+
+                            mapa.removeLayer(
+                                marcadorOrigen
+                            );
+
+                        }
+
+
+                        marcadorOrigen =
+                            L.marker(
+                                [lat, lng]
+                            )
+                            .addTo(mapa)
+                            .bindPopup(
+                                "📍 Mi ubicación"
+                            )
+                            .openPopup();
+
+
+                        mapa.setView(
+                            [lat, lng],
+                            16
+                        );
+
+
+                        mostrarEstado(
+                            "📍 Ubicación obtenida"
+                        );
+
+
+                        if (
+                            destino.value.trim().length >= 3
+                        ) {
+
+                            calcularRuta();
+
+                        }
+
+
+                    },
+
+
+                    function (error) {
+
+
+                        console.error(
+                            error
+                        );
+
+
+                        mostrarEstado(
+                            "❌ No se pudo obtener ubicación"
+                        );
+
+
+                    },
+
+
+                    {
+                        enableHighAccuracy: true,
+                        timeout: 15000,
+                        maximumAge: 0
+                    }
+
+                );
+
+            }
+        );
+
+
+        // =================================================
+        // VALIDAR ENVÍO
+        // =================================================
+
+        document
+            .getElementById("formSolicitud")
+            .addEventListener(
+                "submit",
+                function (event) {
+
+
+                    if (
+                        !coordenadasOrigen ||
+                        !coordenadasDestino
+                    ) {
+
+
+                        event.preventDefault();
+
+
+                        alert(
+                            "Espera a que se calcule la ruta antes de solicitar el taxi."
+                        );
+
+
+                        return;
+
+                    }
+
+
+                    clienteLat.value =
+                        coordenadasOrigen[0];
+
+                    clienteLng.value =
+                        coordenadasOrigen[1];
+
+                    destinoLat.value =
+                        coordenadasDestino[0];
+
+                    destinoLng.value =
+                        coordenadasDestino[1];
+
+
+                }
+            );
+
+
+    }
+);
+
+</script>
+
+
+</body>
+
+</html>

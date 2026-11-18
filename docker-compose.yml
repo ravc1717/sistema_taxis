@@ -1,0 +1,42 @@
+version: '3.8'
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: mysql_pnc
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: sistema_taxis
+      MYSQL_USER: taxis_user
+      MYSQL_PASSWORD: taxis_pass
+    ports:
+      - "3306:3306"
+    networks:
+      - springnet
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-proot"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  springboot:
+    build: .
+    container_name: sistema_taxis_app
+    restart: always
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/sistema_taxis?useSSL=false&serverTimezone=UTC
+      SPRING_DATASOURCE_USERNAME: taxis_user
+      SPRING_DATASOURCE_PASSWORD: taxis_pass
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+      SPRING_JPA_DATABASE_PLATFORM: org.hibernate.dialect.MySQLDialect
+    ports:
+      - "9090:8080"
+    networks:
+      - springnet
+
+networks:
+  springnet:
+    driver: bridge

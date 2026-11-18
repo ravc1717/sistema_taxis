@@ -1,0 +1,5 @@
+target
+.git
+.settings
+*.backup
+*.bak

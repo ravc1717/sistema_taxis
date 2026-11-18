@@ -1,131 +1,131 @@
-
 package com.sistema.taxis.service;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
+
+import java.util.List;
+import java.util.Optional;
 
 import com.sistema.taxis.model.Viaje;
 import com.sistema.taxis.repository.ViajeRepository;
+
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
 
-import java.util.Collections;
-import java.util.Optional;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.mockito.Mockito.*;
-
+@ExtendWith(MockitoExtension.class)
 class ViajeServiceTest {
 
+    @Mock
+    private ViajeRepository repository;
+
+    @InjectMocks
+    private ViajeService service;
+
     @Test
-    void listarDebeRetornarLosViajes() {
+    void listarDebeRetornarLista() {
 
-        ViajeRepository repo = mock(ViajeRepository.class);
+        when(repository.findAll())
+                .thenReturn(List.of(new Viaje()));
 
-        Viaje viaje = new Viaje();
+        List<Viaje> viajes = service.listar();
 
-        when(repo.findAll())
-                .thenReturn(Collections.singletonList(viaje));
+        assertEquals(1, viajes.size());
 
-        ViajeService service = new ViajeService(repo);
-
-        var resultado = service.listar();
-
-        assertNotNull(resultado);
-        assertEquals(1, resultado.size());
-        assertEquals(viaje, resultado.get(0));
-
-        verify(repo).findAll();
+        verify(repository).findAll();
     }
 
     @Test
-    void guardarDebeAsignarEstadoPendiente() {
-
-        ViajeRepository repo = mock(ViajeRepository.class);
+    void guardarDebeRetornarViajeGuardado() {
 
         Viaje viaje = new Viaje();
-        viaje.setEstado(null);
 
-        when(repo.save(viaje))
+        when(repository.save(viaje))
                 .thenReturn(viaje);
-
-        ViajeService service = new ViajeService(repo);
 
         Viaje resultado = service.guardar(viaje);
 
         assertNotNull(resultado);
-        assertEquals("PENDIENTE", viaje.getEstado());
 
-        verify(repo).save(viaje);
+        verify(repository).save(viaje);
     }
 
     @Test
-    void guardarDebeConservarEstadoExistente() {
+    void guardarNuloDebeLanzarExcepcion() {
 
-        ViajeRepository repo = mock(ViajeRepository.class);
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> service.guardar(null));
+    }
+
+    @Test
+    void buscarPorIdExistente() {
 
         Viaje viaje = new Viaje();
-        viaje.setEstado("EN CAMINO");
 
-        when(repo.save(viaje))
-                .thenReturn(viaje);
+        when(repository.findById(1L))
+                .thenReturn(Optional.of(viaje));
 
-        ViajeService service = new ViajeService(repo);
+        Viaje resultado =
+                service.buscarPorId(1L);
 
-        Viaje resultado = service.guardar(viaje);
-
-        assertEquals("EN CAMINO", resultado.getEstado());
-
-        verify(repo).save(viaje);
+        assertNotNull(resultado);
     }
 
     @Test
-    void eliminarDebeEliminarPorId() {
+    void buscarPorIdInexistente() {
 
-        ViajeRepository repo = mock(ViajeRepository.class);
+        when(repository.findById(1L))
+                .thenReturn(Optional.empty());
 
-        ViajeService service = new ViajeService(repo);
+        Viaje resultado =
+                service.buscarPorId(1L);
 
-        service.eliminar(5L);
-
-        verify(repo).deleteById(5L);
+        assertNull(resultado);
     }
 
     @Test
-    void cambiarEstadoDebeActualizarViaje() {
-
-        ViajeRepository repo = mock(ViajeRepository.class);
+    void cambiarEstadoCuandoExiste() {
 
         Viaje viaje = new Viaje();
         viaje.setEstado("PENDIENTE");
 
-        when(repo.findById(1L))
+        when(repository.findById(1L))
                 .thenReturn(Optional.of(viaje));
 
-        when(repo.save(viaje))
-                .thenReturn(viaje);
+        service.cambiarEstado(
+                1L,
+                "COMPLETADO");
 
-        ViajeService service = new ViajeService(repo);
+        assertEquals(
+                "COMPLETADO",
+                viaje.getEstado());
 
-        service.cambiarEstado(1L, "FINALIZADO");
-
-        assertEquals("FINALIZADO", viaje.getEstado());
-
-        verify(repo).findById(1L);
-        verify(repo).save(viaje);
+        verify(repository).save(viaje);
     }
 
     @Test
-    void cambiarEstadoNoDebeGuardarSiNoExiste() {
+    void cambiarEstadoCuandoNoExiste() {
 
-        ViajeRepository repo = mock(ViajeRepository.class);
-
-        when(repo.findById(99L))
+        when(repository.findById(1L))
                 .thenReturn(Optional.empty());
 
-        ViajeService service = new ViajeService(repo);
+        service.cambiarEstado(
+                1L,
+                "COMPLETADO");
 
-        service.cambiarEstado(99L, "FINALIZADO");
+        verify(repository, never())
+                .save(any());
+    }
 
-        verify(repo).findById(99L);
-        verify(repo, never()).save(any(Viaje.class));
+    @Test
+    void eliminarDebeLlamarRepository() {
+
+        service.eliminar(1L);
+
+        verify(repository)
+                .deleteById(1L);
     }
 }
-

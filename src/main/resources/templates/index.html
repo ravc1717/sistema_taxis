@@ -151,12 +151,31 @@ body{
 }
 
 
+.cerrar-sesion{
+position:fixed;
+top:15px;
+right:15px;
+background:#dc2626;
+color:white;
+text-decoration:none;
+padding:12px 20px;
+border-radius:8px;
+font-weight:bold;
+z-index:99999;
+box-shadow:0 4px 10px rgba(0,0,0,.3);
+}
+
+.cerrar-sesion:hover{
+background:#b91c1c;
+}
+
 </style>
 
 </head>
 
 
 <body>
+<a href="/" class="cerrar-sesion" onclick="return confirm('¿Desea cerrar sesión?' );">🚪 Cerrar Sesión</a>
 
 
 <div class="container mt-4">
@@ -214,9 +233,7 @@ method="post">
 
 type="hidden"
 
-th:name="${_csrf.parameterName}"
 
-th:value="${_csrf.token}">
 
 
 <!-- ================================================= -->
@@ -712,9 +729,7 @@ method="post">
 
 type="hidden"
 
-th:name="${_csrf.parameterName}"
 
-th:value="${_csrf.token}">
 
 
 <!-- EN CAMINO -->
@@ -1032,24 +1047,39 @@ document.getElementById("origen");
 
 
 if(origenInput.value === "" ||
+   origenInput.value === "Obteniendo ubicación..."){
 
-origenInput.value === "Obteniendo ubicación..."){
+    fetch(
+        "https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat="
+        + lat +
+        "&lon=" +
+        lng
+    )
+    .then(response => response.json())
+    .then(data => {
 
-origenInput.value =
+        console.log(data);
 
-lat + "," + lng;
+        if(data && data.display_name){
+
+            origenInput.value = data.display_name;
+
+        }else{
+
+            origenInput.value = "Ubicación actual";
+
+        }
+
+    })
+    .catch(error => {
+
+        console.error(error);
+
+        origenInput.value = "Ubicación actual";
+
+    });
 
 }
-
-
-map.setView(
-
-[lat,lng],
-
-16
-
-);
-
 
 if(marcadorCliente){
 
@@ -1322,21 +1352,17 @@ async function crearRuta(){
 
 
 let origenTexto =
-
 document.getElementById(
-
 "origen"
-
 ).value;
 
+console.log("ORIGEN:", origenTexto);
 
 let destinoTexto =
-
 document.getElementById(
-
 "destino"
-
 ).value;
+
 
 
 if(!origenTexto){
@@ -1371,55 +1397,33 @@ let origen = null;
 // ======================================================
 // ORIGEN POR COORDENADAS
 // ======================================================
-
 if(origenTexto.includes(",")){
 
+    let datos =
+    origenTexto.split(",");
 
-let datos =
+    if(datos.length >= 2){
 
-origenTexto.split(",");
+        let lat =
+        parseFloat(
+        datos[0].trim()
+        );
 
+        let lng =
+        parseFloat(
+        datos[1].trim()
+        );
 
-if(datos.length >= 2){
+        if(!isNaN(lat) &&
+        !isNaN(lng)){
 
-
-let lat =
-
-parseFloat(
-
-datos[0].trim()
-
-);
-
-
-let lng =
-
-parseFloat(
-
-datos[1].trim()
-
-);
-
-
-if(!isNaN(lat) &&
-
-!isNaN(lng)){
-
-
-origen = [
-
-lat,
-
-lng
-
-];
-
+            origen = [
+            lat,
+            lng
+            ];
+        }
+    }
 }
-
-}
-
-}
-
 
 // ======================================================
 // ORIGEN POR TEXTO
@@ -1427,17 +1431,12 @@ lng
 
 if(!origen){
 
-
-origen =
-
-await buscarLugar(
-
-origenTexto
-
-);
+    origen = [
+        clienteLat,
+        clienteLng
+    ];
 
 }
-
 
 // ======================================================
 // DESTINO
@@ -1454,13 +1453,10 @@ destinoTexto
 
 if(!origen){
 
-alert(
-
-"No se encontró el origen."
-
-);
-
-return false;
+    origen = [
+        clienteLat,
+        clienteLng
+    ];
 
 }
 
@@ -2273,49 +2269,34 @@ actualizarDatosTaxi();
 
 
 // ========================================================
-// ENVIAR FORMULARIO
+// ENVIAR FORMULARIO - CORREGIDO
 // ========================================================
 
-document
+document.getElementById("formTaxi").addEventListener("submit", function(e) {
 
-.getElementById(
+    e.preventDefault();
 
-"formTaxi"
+    const formulario = this;
 
-)
+    // Actualizar placa y vehículo
+    actualizarDatosTaxi();
 
-.addEventListener(
+    // Validar campos obligatorios
+    if (!formulario.checkValidity()) {
+        formulario.reportValidity();
+        return;
+    }
 
-"submit",
+    // Evitar doble envío
+    const boton = formulario.querySelector('button[type="submit"]');
 
-async function(e){
+    boton.disabled = true;
+    boton.innerHTML = "⏳ Registrando solicitud...";
 
+    // Enviar directamente a Spring Boot
+    HTMLFormElement.prototype.submit.call(formulario);
 
-e.preventDefault();
-
-
-// Actualizar placa y vehículo
-
-actualizarDatosTaxi();
-
-
-let resultado =
-
-await crearRuta();
-
-
-if(!resultado){
-
-return;
-
-}
-
-
-this.submit();
-
-}
-
-);
+});
 
 
 // ========================================================
@@ -2515,4 +2496,56 @@ conectarGPS();
 
 </body>
 
+</html>
+<!-- ... aquí va todo tu contenido largo del index ... -->
+
+<h2>🚖 TAXI EXPRESS SV - Viajes Registrados</h2>
+<table>
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Cliente</th>
+            <th>Conductor</th>
+            <th>Placa</th>
+            <th>Vehículo</th>
+            <th>Origen</th>
+            <th>Destino</th>
+            <th>Precio</th>
+            <th>Pago</th>
+            <th>Estado</th>
+            <th>Fecha</th>
+        </tr>
+    </thead>
+    <tbody id="viajes-body"></tbody>
+</table>
+
+<script>
+async function cargarViajes() {
+    const response = await fetch("/api/viajes");
+    const viajes = await response.json();
+    const tbody = document.getElementById("viajes-body");
+    tbody.innerHTML = "";
+
+    viajes.forEach(v => {
+        const row = `<tr>
+            <td>${v.id}</td>
+            <td>${v.cliente}</td>
+            <td>${v.conductor}</td>
+            <td>${v.placa}</td>
+            <td>${v.vehiculo}</td>
+            <td>${v.origen}</td>
+            <td>${v.destino}</td>
+            <td>$${v.precio.toFixed(2)}</td>
+            <td>${v.formaPago}</td>
+            <td>${v.estado}</td>
+            <td>${new Date(v.fecha).toLocaleString()}</td>
+        </tr>`;
+        tbody.innerHTML += row;
+    });
+}
+
+// Ejecutar al cargar la página
+cargarViajes();
+</script>
+</body>
 </html>

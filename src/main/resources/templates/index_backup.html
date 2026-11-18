@@ -1,0 +1,2532 @@
+
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Taxi Express SV</title>
+
+
+<!-- ===================================================== -->
+<!-- BOOTSTRAP -->
+<!-- ===================================================== -->
+
+<link
+rel="stylesheet"
+href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+
+
+<!-- ===================================================== -->
+<!-- LEAFLET -->
+<!-- ===================================================== -->
+
+<link
+rel="stylesheet"
+href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+
+<script
+src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js">
+</script>
+
+
+<!-- ===================================================== -->
+<!-- WEBSOCKET -->
+<!-- ===================================================== -->
+
+<script
+src="https://cdn.jsdelivr.net/npm/sockjs-client@1/dist/sockjs.min.js">
+</script>
+
+
+<script
+src="https://cdn.jsdelivr.net/npm/stompjs@2.3.3/lib/stomp.min.js">
+</script>
+
+
+<!-- ===================================================== -->
+<!-- ESTILOS -->
+<!-- ===================================================== -->
+
+<style>
+
+body{
+
+    background:#141e30;
+
+    color:white;
+
+    min-height:100vh;
+
+}
+
+
+.card{
+
+    border-radius:15px;
+
+}
+
+
+#map{
+
+    height:550px;
+
+    margin-top:20px;
+
+    border-radius:15px;
+
+    box-shadow:0px 0px 15px black;
+
+}
+
+
+.table td,
+.table th{
+
+    vertical-align:middle;
+
+}
+
+
+.titulo{
+
+    font-weight:bold;
+
+    letter-spacing:2px;
+
+}
+
+
+.estado{
+
+    font-weight:bold;
+
+}
+
+
+.tabla-viajes{
+
+    font-size:14px;
+
+}
+
+
+.tabla-viajes th{
+
+    white-space:nowrap;
+
+}
+
+
+.tabla-viajes td{
+
+    white-space:nowrap;
+
+}
+
+
+.placa{
+
+    font-weight:bold;
+
+}
+
+
+.vehiculo{
+
+    font-weight:bold;
+
+}
+
+
+.info-mapa{
+
+    margin-top:15px;
+
+}
+
+
+</style>
+
+</head>
+
+
+<body>
+
+
+<div class="container mt-4">
+
+
+<!-- ===================================================== -->
+<!-- TITULO -->
+<!-- ===================================================== -->
+
+<h2 class="text-center titulo">
+
+🚖 TAXI EXPRESS SV
+
+</h2>
+
+
+<!-- ===================================================== -->
+<!-- FECHA -->
+<!-- ===================================================== -->
+
+<div class="text-center mb-4">
+
+<h5 id="fecha"></h5>
+
+</div>
+
+
+<div class="row">
+
+
+<!-- ===================================================== -->
+<!-- FORMULARIO -->
+<!-- ===================================================== -->
+
+<div class="col-md-4">
+
+
+<div class="card p-3 text-dark">
+
+
+<form
+
+id="formTaxi"
+
+action="/viaje/guardar"
+
+method="post">
+
+
+<!-- ================================================= -->
+<!-- CSRF -->
+<!-- ================================================= -->
+
+<input
+
+type="hidden"
+
+
+
+
+<!-- ================================================= -->
+<!-- CLIENTE -->
+<!-- ================================================= -->
+
+<label class="form-label">
+
+Cliente
+
+</label>
+
+
+<input
+
+class="form-control mb-2"
+
+name="cliente"
+
+id="cliente"
+
+placeholder="Nombre del cliente"
+
+required>
+
+
+<!-- ================================================= -->
+<!-- ORIGEN -->
+<!-- ================================================= -->
+
+<label class="form-label">
+
+Origen
+
+</label>
+
+
+<input
+
+class="form-control mb-2"
+
+id="origen"
+
+name="origen"
+
+placeholder="Obteniendo ubicación..."
+
+required>
+
+
+<!-- ================================================= -->
+<!-- DESTINO -->
+<!-- ================================================= -->
+
+<label class="form-label">
+
+Destino
+
+</label>
+
+
+<input
+
+class="form-control mb-2"
+
+id="destino"
+
+name="destino"
+
+placeholder="Destino del viaje"
+
+required>
+
+
+<!-- ================================================= -->
+<!-- PRECIO -->
+<!-- ================================================= -->
+
+<label class="form-label">
+
+Precio
+
+</label>
+
+
+<input
+
+class="form-control mb-2"
+
+name="precio"
+
+id="precio"
+
+type="number"
+
+step="0.01"
+
+value="10"
+
+required>
+
+
+<!-- ================================================= -->
+<!-- FORMA DE PAGO -->
+<!-- ================================================= -->
+
+<label class="form-label">
+
+Forma de pago
+
+</label>
+
+
+<select
+
+class="form-control mb-2"
+
+name="formaPago"
+
+id="formaPago"
+
+required>
+
+
+<option value="">
+
+Seleccione una opción
+
+</option>
+
+
+<option value="EFECTIVO">
+
+💵 Efectivo
+
+</option>
+
+
+<option value="TARJETA">
+
+💳 Tarjeta de crédito
+
+</option>
+
+
+</select>
+
+
+<!-- ================================================= -->
+<!-- CONDUCTOR -->
+<!-- ================================================= -->
+
+<label class="form-label">
+
+Conductor
+
+</label>
+
+
+<select
+
+class="form-control mb-3"
+
+name="conductor"
+
+id="conductor"
+
+required>
+
+
+<option value="Carlos Pérez | P123 | Toyota Corolla">
+
+Carlos Pérez | P123 | Toyota Corolla
+
+</option>
+
+
+<option value="José Ramírez | P222 | Honda Civic">
+
+José Ramírez | P222 | Honda Civic
+
+</option>
+
+
+<option value="Luis Gómez | P333 | Hyundai Elantra">
+
+Luis Gómez | P333 | Hyundai Elantra
+
+</option>
+
+
+<option value="Mario Cruz | P444 | Nissan Versa">
+
+Mario Cruz | P444 | Nissan Versa
+
+</option>
+
+
+<option value="Pedro Martínez | P555 | Kia Rio">
+
+Pedro Martínez | P555 | Kia Rio
+
+</option>
+
+
+<option value="Juan Hernández | P666 | Chevrolet Aveo">
+
+Juan Hernández | P666 | Chevrolet Aveo
+
+</option>
+
+
+<option value="Ricardo López | P777 | Nissan Sentra">
+
+Ricardo López | P777 | Nissan Sentra
+
+</option>
+
+
+<option value="Andrés Flores | P888 | Hyundai Accent">
+
+Andrés Flores | P888 | Hyundai Accent
+
+</option>
+
+
+<option value="Kevin Castro | P999 | Suzuki Dzire">
+
+Kevin Castro | P999 | Suzuki Dzire
+
+</option>
+
+
+<option value="Óscar Rivera | P1000 | Mazda 3">
+
+Óscar Rivera | P1000 | Mazda 3
+
+</option>
+
+
+</select>
+
+
+<!-- ================================================= -->
+<!-- PLACA -->
+<!-- Se envía también al Controller -->
+<!-- ================================================= -->
+
+<input
+
+type="hidden"
+
+name="placa"
+
+id="placa">
+
+
+<!-- ================================================= -->
+<!-- VEHICULO -->
+<!-- Se envía también al Controller -->
+<!-- ================================================= -->
+
+<input
+
+type="hidden"
+
+name="vehiculo"
+
+id="vehiculo">
+
+
+<!-- ================================================= -->
+<!-- BOTON -->
+<!-- ================================================= -->
+
+<button
+
+class="btn btn-primary w-100"
+
+type="submit">
+
+
+🚖 Solicitar taxi
+
+
+</button>
+
+
+</form>
+
+
+</div>
+
+
+</div>
+
+
+<!-- ===================================================== -->
+<!-- TABLA DE VIAJES -->
+<!-- ===================================================== -->
+
+<div class="col-md-8">
+
+
+<div class="table-responsive">
+
+
+<table
+
+class="table table-dark table-bordered table-hover tabla-viajes">
+
+
+<thead>
+
+
+<tr>
+
+
+<th>ID</th>
+
+
+<th>Cliente</th>
+
+
+<th>Conductor</th>
+
+
+<th>Placa</th>
+
+
+<th>Vehículo</th>
+
+
+<th>Origen</th>
+
+
+<th>Destino</th>
+
+
+<th>Pago</th>
+
+
+<th>Estado</th>
+
+
+<th>Acciones</th>
+
+
+</tr>
+
+
+</thead>
+
+
+<tbody>
+
+
+<tr
+
+th:each="v : ${viajes}">
+
+
+<!-- ============================================ -->
+<!-- ID -->
+<!-- ============================================ -->
+
+<td
+
+th:text="${v.id}">
+
+</td>
+
+
+<!-- ============================================ -->
+<!-- CLIENTE -->
+<!-- ============================================ -->
+
+<td
+
+th:text="${v.cliente}">
+
+</td>
+
+
+<!-- ============================================ -->
+<!-- CONDUCTOR -->
+<!-- ============================================ -->
+
+<td
+
+th:text="${v.conductor}">
+
+</td>
+
+
+<!-- ============================================ -->
+<!-- PLACA -->
+<!-- ============================================ -->
+
+<td
+
+class="placa"
+
+th:text="${v.placa}">
+
+</td>
+
+
+<!-- ============================================ -->
+<!-- VEHICULO -->
+<!-- ============================================ -->
+
+<td
+
+class="vehiculo"
+
+th:text="${v.vehiculo}">
+
+</td>
+
+
+<!-- ============================================ -->
+<!-- ORIGEN -->
+<!-- ============================================ -->
+
+<td
+
+th:text="${v.origen}">
+
+</td>
+
+
+<!-- ============================================ -->
+<!-- DESTINO -->
+<!-- ============================================ -->
+
+<td
+
+th:text="${v.destino}">
+
+</td>
+
+
+<!-- ============================================ -->
+<!-- FORMA DE PAGO -->
+<!-- ============================================ -->
+
+<td>
+
+<span
+
+th:text="${v.formaPago}">
+
+</span>
+
+</td>
+
+
+<!-- ============================================ -->
+<!-- ESTADO -->
+<!-- ============================================ -->
+
+<td>
+
+<span
+
+class="estado"
+
+th:text="${v.estado}">
+
+</span>
+
+</td>
+
+
+<!-- ============================================ -->
+<!-- ACCIONES -->
+<!-- ============================================ -->
+
+<td>
+
+
+<form
+
+th:action="@{'/estado/' + ${v.id}}"
+
+method="post">
+
+
+<!-- CSRF -->
+
+<input
+
+type="hidden"
+
+
+
+
+<!-- EN CAMINO -->
+
+<button
+
+class="btn btn-warning btn-sm"
+
+name="estado"
+
+value="EN CAMINO"
+
+title="Taxi en camino"
+
+type="submit">
+
+
+🚕
+
+
+</button>
+
+
+<!-- FINALIZAR -->
+
+<button
+
+class="btn btn-success btn-sm"
+
+name="estado"
+
+value="FINALIZADO"
+
+title="Finalizar viaje"
+
+type="submit">
+
+
+✔
+
+
+</button>
+
+
+<!-- RECHAZAR -->
+
+<button
+
+class="btn btn-danger btn-sm"
+
+name="estado"
+
+value="RECHAZADO"
+
+title="Cancelar"
+
+type="submit">
+
+
+✖
+
+
+</button>
+
+
+</form>
+
+
+</td>
+
+
+</tr>
+
+
+</tbody>
+
+
+</table>
+
+
+</div>
+
+
+</div>
+
+
+</div>
+
+
+<!-- ===================================================== -->
+<!-- MAPA -->
+<!-- ===================================================== -->
+
+<div id="map"></div>
+
+
+<!-- ===================================================== -->
+<!-- INFORMACION -->
+<!-- ===================================================== -->
+
+<div class="info-mapa">
+
+
+<div class="alert alert-dark text-center">
+
+<span id="distancia">
+
+Distancia: pendiente
+
+</span>
+
+&nbsp;&nbsp;|&nbsp;&nbsp;
+
+<span id="tiempo">
+
+Tiempo estimado: pendiente
+
+</span>
+
+</div>
+
+
+</div>
+
+
+<script>
+
+
+// ========================================================
+// FECHA
+// ========================================================
+
+document.getElementById("fecha").innerHTML =
+
+new Date().toLocaleDateString(
+
+"es-SV",
+
+{
+
+weekday:"long",
+
+year:"numeric",
+
+month:"long",
+
+day:"numeric"
+
+}
+
+);
+
+
+// ========================================================
+// VARIABLES PRINCIPALES
+// ========================================================
+
+let map = null;
+
+let marcadorCliente = null;
+
+let marcadorTaxi = null;
+
+let marcadorDestino = null;
+
+let ruta = null;
+
+let stompClient = null;
+
+let movimientoTaxi = null;
+
+
+// ========================================================
+// COORDENADAS
+// ========================================================
+
+let clienteLat = null;
+
+let clienteLng = null;
+
+let destinoLat = null;
+
+let destinoLng = null;
+
+let taxiLat = null;
+
+let taxiLng = null;
+
+
+// ========================================================
+// CREAR MAPA
+// ========================================================
+
+map = L.map("map")
+
+.setView(
+
+[13.6929,-89.2182],
+
+13
+
+);
+
+
+L.tileLayer(
+
+"https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+
+{
+
+maxZoom:19,
+
+attribution:"© OpenStreetMap"
+
+}
+
+).addTo(map);
+
+
+// ========================================================
+// ICONO TAXI
+// ========================================================
+
+let taxiIcon = L.icon({
+
+iconUrl:
+
+"https://cdn-icons-png.flaticon.com/512/3097/3097180.png",
+
+iconSize:[45,45],
+
+iconAnchor:[22,45],
+
+popupAnchor:[0,-45]
+
+});
+
+
+// ========================================================
+// ICONO CLIENTE
+// ========================================================
+
+let clienteIcon = L.icon({
+
+iconUrl:
+
+"https://cdn-icons-png.flaticon.com/512/684/684908.png",
+
+iconSize:[40,40],
+
+iconAnchor:[20,40],
+
+popupAnchor:[0,-40]
+
+});
+
+
+// ========================================================
+// ICONO DESTINO
+// ========================================================
+
+let destinoIcon = L.icon({
+
+iconUrl:
+
+"https://cdn-icons-png.flaticon.com/512/854/854878.png",
+
+iconSize:[40,40],
+
+iconAnchor:[20,40],
+
+popupAnchor:[0,-40]
+
+});
+
+
+// ========================================================
+// OBTENER GPS
+// ========================================================
+
+function obtenerGPS(){
+
+
+if(!navigator.geolocation){
+
+alert(
+
+"El dispositivo no soporta GPS"
+
+);
+
+return;
+
+}
+
+
+navigator.geolocation.getCurrentPosition(
+
+function(pos){
+
+
+let lat = pos.coords.latitude;
+
+let lng = pos.coords.longitude;
+
+
+clienteLat = lat;
+
+clienteLng = lng;
+
+
+let origenInput =
+
+document.getElementById("origen");
+
+
+if(origenInput.value === "" ||
+   origenInput.value === "Obteniendo ubicación..."){
+
+    fetch(
+        "https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat="
+        + lat +
+        "&lon=" +
+        lng
+    )
+    .then(response => response.json())
+    .then(data => {
+
+        console.log(data);
+
+        if(data && data.display_name){
+
+            origenInput.value = data.display_name;
+
+        }else{
+
+            origenInput.value = "Ubicación actual";
+
+        }
+
+    })
+    .catch(error => {
+
+        console.error(error);
+
+        origenInput.value = "Ubicación actual";
+
+    });
+
+}
+
+if(marcadorCliente){
+
+map.removeLayer(
+
+marcadorCliente
+
+);
+
+}
+
+
+marcadorCliente = L.marker(
+
+[lat,lng],
+
+{
+
+icon:clienteIcon
+
+}
+
+)
+
+.addTo(map)
+
+.bindPopup(
+
+"📍 Cliente"
+
+)
+
+.openPopup();
+
+
+},
+
+function(error){
+
+
+console.log(
+
+"GPS:",
+
+error
+
+);
+
+
+console.log(
+
+"No se pudo obtener automáticamente la ubicación."
+
+);
+
+
+},
+
+{
+
+enableHighAccuracy:true,
+
+timeout:30000,
+
+maximumAge:0
+
+}
+
+);
+
+}
+
+
+// ========================================================
+// INICIAR GPS
+// ========================================================
+
+obtenerGPS();
+
+
+// ========================================================
+// BUSCAR LUGAR
+// ========================================================
+
+async function buscarLugar(texto){
+
+
+if(!texto ||
+
+texto.trim()===""){
+
+return null;
+
+}
+
+
+try{
+
+
+let respuesta = await fetch(
+
+"https://nominatim.openstreetmap.org/search?format=json&limit=1&q="
+
++
+
+encodeURIComponent(
+
+texto + ", El Salvador"
+
+),
+
+{
+
+headers:{
+
+"Accept":"application/json"
+
+}
+
+}
+
+);
+
+
+if(!respuesta.ok){
+
+return null;
+
+}
+
+
+let datos =
+
+await respuesta.json();
+
+
+if(!datos ||
+
+datos.length===0){
+
+return null;
+
+}
+
+
+return [
+
+parseFloat(datos[0].lat),
+
+parseFloat(datos[0].lon)
+
+];
+
+
+}
+
+catch(error){
+
+
+console.log(
+
+"Error buscando lugar:",
+
+error
+
+);
+
+
+return null;
+
+}
+
+}
+
+
+// ========================================================
+// CALCULAR DISTANCIA
+// ========================================================
+
+function calcularDistancia(
+
+lat1,
+
+lng1,
+
+lat2,
+
+lng2
+
+){
+
+
+const R = 6371;
+
+
+const dLat =
+
+(lat2-lat1)
+
+*
+
+Math.PI/180;
+
+
+const dLng =
+
+(lng2-lng1)
+
+*
+
+Math.PI/180;
+
+
+const a =
+
+Math.sin(dLat/2)
+
+*
+
+Math.sin(dLat/2)
+
++
+
+Math.cos(
+
+lat1*Math.PI/180
+
+)
+
+*
+
+Math.cos(
+
+lat2*Math.PI/180
+
+)
+
+*
+
+Math.sin(dLng/2)
+
+*
+
+Math.sin(dLng/2);
+
+
+const c =
+
+2 *
+
+Math.atan2(
+
+Math.sqrt(a),
+
+Math.sqrt(1-a)
+
+);
+
+
+return R*c;
+
+}
+
+
+// ========================================================
+// CREAR RUTA
+// ========================================================
+
+async function crearRuta(){
+
+
+let origenTexto =
+document.getElementById(
+"origen"
+).value;
+
+console.log("ORIGEN:", origenTexto);
+
+let destinoTexto =
+document.getElementById(
+"destino"
+).value;
+
+
+
+if(!origenTexto){
+
+alert(
+
+"Debe ingresar un origen."
+
+);
+
+return false;
+
+}
+
+
+if(!destinoTexto){
+
+alert(
+
+"Debe ingresar un destino."
+
+);
+
+return false;
+
+}
+
+
+let origen = null;
+
+
+// ======================================================
+// ORIGEN POR COORDENADAS
+// ======================================================
+if(origenTexto.includes(",")){
+
+    let datos =
+    origenTexto.split(",");
+
+    if(datos.length >= 2){
+
+        let lat =
+        parseFloat(
+        datos[0].trim()
+        );
+
+        let lng =
+        parseFloat(
+        datos[1].trim()
+        );
+
+        if(!isNaN(lat) &&
+        !isNaN(lng)){
+
+            origen = [
+            lat,
+            lng
+            ];
+        }
+    }
+}
+
+// ======================================================
+// ORIGEN POR TEXTO
+// ======================================================
+
+if(!origen){
+
+    origen = [
+        clienteLat,
+        clienteLng
+    ];
+
+}
+
+// ======================================================
+// DESTINO
+// ======================================================
+
+let destino =
+
+await buscarLugar(
+
+destinoTexto
+
+);
+
+
+if(!origen){
+
+    origen = [
+        clienteLat,
+        clienteLng
+    ];
+
+}
+
+
+if(!destino){
+
+alert(
+
+"No se encontró el destino."
+
+);
+
+return false;
+
+}
+
+
+// ======================================================
+// GUARDAR COORDENADAS EN VARIABLES
+// ======================================================
+
+clienteLat =
+
+origen[0];
+
+clienteLng =
+
+origen[1];
+
+
+destinoLat =
+
+destino[0];
+
+destinoLng =
+
+destino[1];
+
+
+taxiLat =
+
+origen[0];
+
+taxiLng =
+
+origen[1];
+
+
+// ======================================================
+// LOCAL STORAGE
+// ======================================================
+
+localStorage.setItem(
+
+"origenLat",
+
+origen[0]
+
+);
+
+
+localStorage.setItem(
+
+"origenLng",
+
+origen[1]
+
+);
+
+
+localStorage.setItem(
+
+"destinoLat",
+
+destino[0]
+
+);
+
+
+localStorage.setItem(
+
+"destinoLng",
+
+destino[1]
+
+);
+
+
+// ======================================================
+// DISTANCIA
+// ======================================================
+
+let distancia =
+
+calcularDistancia(
+
+origen[0],
+
+origen[1],
+
+destino[0],
+
+destino[1]
+
+);
+
+
+document.getElementById(
+
+"distancia"
+
+).innerText =
+
+"Distancia: " +
+
+distancia.toFixed(2) +
+
+" km";
+
+
+// ======================================================
+// TIEMPO ESTIMADO
+// ======================================================
+
+let velocidadPromedio = 35;
+
+let minutos =
+
+(distancia /
+
+velocidadPromedio)
+
+*
+
+60;
+
+
+document.getElementById(
+
+"tiempo"
+
+).innerText =
+
+"Tiempo estimado: " +
+
+Math.max(
+
+1,
+
+Math.round(minutos)
+
+) +
+
+" min";
+
+
+// ======================================================
+// BORRAR RUTA ANTERIOR
+// ======================================================
+
+if(ruta){
+
+map.removeLayer(
+
+ruta
+
+);
+
+}
+
+
+// ======================================================
+// CREAR RUTA
+// ======================================================
+
+ruta = L.polyline(
+
+[
+
+origen,
+
+destino
+
+],
+
+{
+
+color:"yellow",
+
+weight:6
+
+}
+
+)
+
+.addTo(map);
+
+
+// ======================================================
+// AJUSTAR MAPA
+// ======================================================
+
+map.fitBounds(
+
+ruta.getBounds()
+
+);
+
+
+// ======================================================
+// MARCADOR CLIENTE
+// ======================================================
+
+if(marcadorCliente){
+
+map.removeLayer(
+
+marcadorCliente
+
+);
+
+}
+
+
+marcadorCliente = L.marker(
+
+origen,
+
+{
+
+icon:clienteIcon
+
+}
+
+)
+
+.addTo(map)
+
+.bindPopup(
+
+"📍 Cliente / Origen"
+
+);
+
+
+// ======================================================
+// MARCADOR DESTINO
+// ======================================================
+
+if(marcadorDestino){
+
+map.removeLayer(
+
+marcadorDestino
+
+);
+
+}
+
+
+marcadorDestino = L.marker(
+
+destino,
+
+{
+
+icon:destinoIcon
+
+}
+
+)
+
+.addTo(map)
+
+.bindPopup(
+
+"🏁 Destino"
+
+)
+
+.openPopup();
+
+
+// ======================================================
+// TAXI EN ORIGEN
+// ======================================================
+
+if(marcadorTaxi){
+
+map.removeLayer(
+
+marcadorTaxi
+
+);
+
+}
+
+
+marcadorTaxi = L.marker(
+
+origen,
+
+{
+
+icon:taxiIcon
+
+}
+
+)
+
+.addTo(map)
+
+.bindPopup(
+
+"🚕 Taxi saliendo"
+
+);
+
+
+// ======================================================
+// INICIAR MOVIMIENTO
+// ======================================================
+
+moverTaxi(
+
+origen,
+
+destino
+
+);
+
+
+return true;
+
+}
+
+
+// ========================================================
+// MOVER TAXI
+// ========================================================
+
+function moverTaxi(
+
+origen,
+
+destino
+
+){
+
+
+if(movimientoTaxi){
+
+clearInterval(
+
+movimientoTaxi
+
+);
+
+}
+
+
+let pasos = 150;
+
+let contador = 0;
+
+
+movimientoTaxi =
+
+setInterval(
+
+function(){
+
+
+contador++;
+
+
+let porcentaje =
+
+contador /
+
+pasos;
+
+
+let lat =
+
+origen[0]
+
++
+
+(
+
+(destino[0] -
+
+origen[0])
+
+*
+
+porcentaje
+
+);
+
+
+let lng =
+
+origen[1]
+
++
+
+(
+
+(destino[1] -
+
+origen[1])
+
+*
+
+porcentaje
+
+);
+
+
+actualizarTaxi(
+
+lat,
+
+lng
+
+);
+
+
+if(contador >= pasos){
+
+
+clearInterval(
+
+movimientoTaxi
+
+);
+
+
+movimientoTaxi = null;
+
+
+actualizarTaxi(
+
+destino[0],
+
+destino[1]
+
+);
+
+}
+
+
+},
+
+100
+
+);
+
+}
+
+
+// ========================================================
+// ACTUALIZAR TAXI
+// ========================================================
+
+function actualizarTaxi(
+
+lat,
+
+lng
+
+){
+
+
+taxiLat = lat;
+
+taxiLng = lng;
+
+
+if(marcadorTaxi){
+
+
+marcadorTaxi.setLatLng(
+
+[lat,lng]
+
+);
+
+
+}
+
+else{
+
+
+marcadorTaxi =
+
+L.marker(
+
+[lat,lng],
+
+{
+
+icon:taxiIcon
+
+}
+
+)
+
+.addTo(map)
+
+.bindPopup(
+
+"🚕 Taxi en movimiento"
+
+);
+
+}
+
+
+}
+
+
+// ========================================================
+// ACTUALIZAR INFORMACION DEL TAXI
+// ========================================================
+
+function actualizarPosicionTaxi(
+
+lat,
+
+lng
+
+){
+
+
+actualizarTaxi(
+
+lat,
+
+lng
+
+);
+
+}
+
+
+// ========================================================
+// RECUPERAR RUTA
+// ========================================================
+
+window.addEventListener(
+
+"load",
+
+function(){
+
+
+let oLat =
+
+localStorage.getItem(
+
+"origenLat"
+
+);
+
+
+let oLng =
+
+localStorage.getItem(
+
+"origenLng"
+
+);
+
+
+let dLat =
+
+localStorage.getItem(
+
+"destinoLat"
+
+);
+
+
+let dLng =
+
+localStorage.getItem(
+
+"destinoLng"
+
+);
+
+
+if(
+
+oLat &&
+
+oLng &&
+
+dLat &&
+
+dLng
+
+){
+
+
+let origen = [
+
+parseFloat(oLat),
+
+parseFloat(oLng)
+
+];
+
+
+let destino = [
+
+parseFloat(dLat),
+
+parseFloat(dLng)
+
+];
+
+
+ruta =
+
+L.polyline(
+
+[
+
+origen,
+
+destino
+
+],
+
+{
+
+color:"yellow",
+
+weight:6
+
+}
+
+)
+
+.addTo(map);
+
+
+map.fitBounds(
+
+ruta.getBounds()
+
+);
+
+
+marcadorCliente =
+
+L.marker(
+
+origen,
+
+{
+
+icon:clienteIcon
+
+}
+
+)
+
+.addTo(map)
+
+.bindPopup(
+
+"📍 Cliente / Origen"
+
+);
+
+
+marcadorDestino =
+
+L.marker(
+
+destino,
+
+{
+
+icon:destinoIcon
+
+}
+
+)
+
+.addTo(map)
+
+.bindPopup(
+
+"🏁 Destino"
+
+);
+
+
+}
+
+});
+
+
+// ========================================================
+// ACTUALIZAR PLACA Y VEHICULO
+// ========================================================
+
+function actualizarDatosTaxi(){
+
+
+let select =
+
+document.getElementById(
+
+"conductor"
+
+);
+
+
+if(!select){
+
+return;
+
+}
+
+
+let valor =
+
+select.value;
+
+
+let partes =
+
+valor.split("|");
+
+
+let placa = "";
+
+let vehiculo = "";
+
+
+if(partes.length >= 3){
+
+
+placa =
+
+partes[1].trim();
+
+
+vehiculo =
+
+partes[2].trim();
+
+}
+
+
+document.getElementById(
+
+"placa"
+
+).value =
+
+placa;
+
+
+document.getElementById(
+
+"vehiculo"
+
+).value =
+
+vehiculo;
+
+}
+
+
+// ========================================================
+// CAMBIO DE CONDUCTOR
+// ========================================================
+
+document.getElementById(
+
+"conductor"
+
+).addEventListener(
+
+"change",
+
+function(){
+
+
+actualizarDatosTaxi();
+
+}
+
+);
+
+
+// ========================================================
+// CARGAR DATOS DEL CONDUCTOR
+// ========================================================
+
+actualizarDatosTaxi();
+
+
+// ========================================================
+// ENVIAR FORMULARIO - CORREGIDO
+// ========================================================
+
+document.getElementById("formTaxi").addEventListener("submit", function(e) {
+
+    e.preventDefault();
+
+    const formulario = this;
+
+    // Actualizar placa y vehículo
+    actualizarDatosTaxi();
+
+    // Validar campos obligatorios
+    if (!formulario.checkValidity()) {
+        formulario.reportValidity();
+        return;
+    }
+
+    // Evitar doble envío
+    const boton = formulario.querySelector('button[type="submit"]');
+
+    boton.disabled = true;
+    boton.innerHTML = "⏳ Registrando solicitud...";
+
+    // Enviar directamente a Spring Boot
+    HTMLFormElement.prototype.submit.call(formulario);
+
+});
+
+
+// ========================================================
+// WEBSOCKET
+// ========================================================
+
+function conectarGPS(){
+
+
+try{
+
+
+let socket =
+
+new SockJS(
+
+"/gps"
+
+);
+
+
+stompClient =
+
+Stomp.over(
+
+socket
+
+);
+
+
+stompClient.debug = null;
+
+
+stompClient.connect(
+
+{},
+
+function(){
+
+
+console.log(
+
+"WebSocket conectado"
+
+);
+
+
+stompClient.subscribe(
+
+"/topic/taxi",
+
+function(mensaje){
+
+
+try{
+
+
+let datos =
+
+JSON.parse(
+
+mensaje.body
+
+);
+
+
+if(
+
+datos &&
+
+datos.lat != null &&
+
+datos.lng != null
+
+){
+
+
+actualizarTaxi(
+
+parseFloat(datos.lat),
+
+parseFloat(datos.lng)
+
+);
+
+}
+
+
+}
+
+catch(error){
+
+
+console.log(
+
+"Error procesando GPS:",
+
+error
+
+);
+
+}
+
+}
+
+);
+
+
+},
+
+function(error){
+
+
+console.log(
+
+"Error WebSocket:",
+
+error
+
+);
+
+}
+
+);
+
+
+}
+
+catch(error){
+
+
+console.log(
+
+"Error iniciando WebSocket:",
+
+error
+
+);
+
+}
+
+}
+
+
+// ========================================================
+// ENVIAR POSICION TAXI
+// ========================================================
+
+function enviarPosicionTaxi(
+
+lat,
+
+lng
+
+){
+
+
+if(
+
+stompClient &&
+
+stompClient.connected
+
+){
+
+
+stompClient.send(
+
+"/app/gps",
+
+{},
+
+JSON.stringify({
+
+lat:lat,
+
+lng:lng
+
+})
+
+);
+
+}
+
+}
+
+
+// ========================================================
+// INICIAR WEBSOCKET
+// ========================================================
+
+conectarGPS();
+
+
+</script>
+
+
+</body>
+
+</html>
+<!-- ... aquí va todo tu contenido largo del index ... -->
+
+<h2>🚖 TAXI EXPRESS SV - Viajes Registrados</h2>
+<table>
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Cliente</th>
+            <th>Conductor</th>
+            <th>Placa</th>
+            <th>Vehículo</th>
+            <th>Origen</th>
+            <th>Destino</th>
+            <th>Precio</th>
+            <th>Pago</th>
+            <th>Estado</th>
+            <th>Fecha</th>
+        </tr>
+    </thead>
+    <tbody id="viajes-body"></tbody>
+</table>
+
+<script>
+async function cargarViajes() {
+    const response = await fetch("/api/viajes");
+    const viajes = await response.json();
+    const tbody = document.getElementById("viajes-body");
+    tbody.innerHTML = "";
+
+    viajes.forEach(v => {
+        const row = `<tr>
+            <td>${v.id}</td>
+            <td>${v.cliente}</td>
+            <td>${v.conductor}</td>
+            <td>${v.placa}</td>
+            <td>${v.vehiculo}</td>
+            <td>${v.origen}</td>
+            <td>${v.destino}</td>
+            <td>$${v.precio.toFixed(2)}</td>
+            <td>${v.formaPago}</td>
+            <td>${v.estado}</td>
+            <td>${new Date(v.fecha).toLocaleString()}</td>
+        </tr>`;
+        tbody.innerHTML += row;
+    });
+}
+
+// Ejecutar al cargar la página
+cargarViajes();
+</script>
+</body>
+</html>

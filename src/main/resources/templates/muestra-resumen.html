@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Taxi_Express - Totales</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background-color: #fff3e0; /* fondo cálido */
+            color: #4e342e;
+            text-align: center;
+            margin: 0;
+            padding: 20px;
+        }
+        h1 {
+            color: #e65100; /* naranja fuerte */
+            margin-bottom: 10px;
+        }
+        table {
+            margin: 0 auto;
+            border-collapse: collapse;
+            width: 40%;
+        }
+        th, td {
+            border: 1px solid #ff9800;
+            padding: 8px;
+        }
+        th {
+            background-color: #f57c00;
+            color: #fff;
+        }
+        tr:nth-child(even) {
+            background-color: #ffe0b2;
+        }
+        canvas {
+            margin-top: 30px;
+            width: 80%;
+            max-width: 600px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Taxi_Express - Muestra Estratificada de Empleados</h1>
+    <p>Total seleccionados: <span th:text="${total}"></span></p>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Área</th>
+                <th>Cantidad</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="entry : ${resumen}">
+                <td th:text="${entry.key}"></td>
+                <td th:text="${entry.value}"></td>
+            </tr>
+        </tbody>
+    </table>
+
+    <!-- Gráfico lineal -->
+    <canvas id="graficoTotales"></canvas>
+
+    <script th:inline="javascript">
+        /*<![CDATA[*/
+        const resumen = [[${resumen}]];
+        const labels = Object.keys(resumen);
+        const data = Object.values(resumen);
+
+        new Chart(document.getElementById('graficoTotales'), {
+            type: 'line',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Totales por Área',
+                    data: data,
+                    borderColor: '#e65100', // línea naranja
+                    backgroundColor: 'rgba(255, 152, 0, 0.2)', // relleno cálido
+                    tension: 0.3,
+                    fill: true,
+                    pointBackgroundColor: '#d84315',
+                    pointRadius: 6
+                }]
+            },
+            options: {
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 90,
+                        ticks: { color: '#4e342e' }
+                    },
+                    x: {
+                        ticks: { color: '#4e342e' }
+                    }
+                },
+                plugins: {
+                    legend: { labels: { color: '#4e342e' } }
+                }
+            }
+        });
+        /*]]>*/
+    </script>
+</body>
+</html>
+

@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Seguimiento Taxi Express SV</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet-routing-machine/dist/leaflet-routing-machine.css"/>
+  <style>
+    #map { height: 100vh; }
+  </style>
+</head>
+<body>
+  <div id="map"></div>
+
+  <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/leaflet-routing-machine/dist/leaflet-routing-machine.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sockjs-client@1/dist/sockjs.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/stompjs@2.3.3/lib/stomp.min.js"></script>
+
+  <script>
+    // Inicializar mapa
+    const map = L.map('map').setView([13.6929, -89.2182], 13); // San Salvador por defecto
+
+    // Cargar tiles de OpenStreetMap
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: 'Leaflet | © OpenStreetMap'
+    }).addTo(map);
+
+    // Marcador del cliente
+    let clienteMarker = L.marker([13.6929, -89.2182]).addTo(map).bindPopup("Tu ubicación");
+
+    // Geolocalización en tiempo real del cliente
+    if (navigator.geolocation) {
+      navigator.geolocation.watchPosition(function(pos) {
+        const lat = pos.coords.latitude;
+        const lng = pos.coords.longitude;
+        clienteMarker.setLatLng([lat, lng]);
+        map.setView([lat, lng], 15);
+
+        // Enviar ubicación al backend
+        fetch("/api/ubicacion", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ latitud: lat, longitud: lng })
+        });
+      });
+    }
+
+    // Ejemplo de origen y destino (puedes reemplazar con datos reales)
+    const origen = L.latLng(13.6929, -89.2182); // San Salvador
+    const destino = L.latLng(13.6769, -89.2797); // Santa Tecla
+
+    // Mostrar ruta
+    L.Routing.control({
+      waypoints: [origen, destino],
+      routeWhileDragging: false
+    }).addTo(map);
+
+    // Marcador del taxi
+    const taxiIcon = L.icon({
+      iconUrl: 'https://cdn-icons-png.flaticon.com/512/743/743131.png',
+      iconSize: [40, 40]
+    });
+    const taxiMarker = L.marker(origen, {icon: taxiIcon}).addTo(map).bindPopup("Taxi");
+
+    // Conexión WebSocket con STOMP
+    const socket = new SockJS("/gps");
+    const stompClient = Stomp.over(socket);
+
+    stompClient.connect({}, function(frame) {
+      console.log("Conectado: " + frame);
+      stompClient.subscribe("/topic/taxi", function(message) {
+        const data = JSON.parse(message.body);
+        taxiMarker.setLatLng([data.latitud, data.longitud]);
+      });
+    });
+  </script>
+</body>
+</html>

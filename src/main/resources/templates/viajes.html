@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Panel de Viajes</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; background: #f9f9f9; }
+        h2 { text-align: center; color: #333; }
+        table { border-collapse: collapse; width: 100%; background: white; box-shadow: 0 2px 6px rgba(0,0,0,0.1); }
+        th, td { border: 1px solid #ddd; padding: 10px; text-align: center; }
+        th { background-color: #4CAF50; color: white; }
+        tr:nth-child(even) { background-color: #f2f2f2; }
+        tr:hover { background-color: #e6ffe6; }
+    </style>
+</head>
+<body>
+<h2>🚖 TAXI EXPRESS SV - Viajes Registrados</h2>
+
+<table>
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Cliente</th>
+            <th>Conductor</th>
+            <th>Placa</th>
+            <th>Vehículo</th>
+            <th>Origen</th>
+            <th>Destino</th>
+            <th>Precio</th>
+            <th>Pago</th>
+            <th>Estado</th>
+            <th>Fecha</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr th:each="viaje : ${viajes}">
+            <td th:text="${viaje.id}"></td>
+            <td th:text="${viaje.cliente}"></td>
+            <td th:text="${viaje.conductor}"></td>
+            <td th:text="${viaje.placa}"></td>
+            <td th:text="${viaje.vehiculo}"></td>
+            <td th:text="${viaje.origen}"></td>
+            <td th:text="${viaje.destino}"></td>
+            <td th:text="${viaje.precio}"></td>
+            <td th:text="${viaje.formaPago}"></td>
+            <td th:text="${viaje.estado}"></td>
+            <td th:text="${#dates.format(viaje.fecha, 'dd/MM/yyyy HH:mm')}"></td>
+        </tr>
+    </tbody>
+</table>
+</body>
+</html>

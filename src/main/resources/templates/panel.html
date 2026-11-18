@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Panel de Viajes</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; background: #f9f9f9; }
+        h2 { text-align: center; color: #333; }
+        table { border-collapse: collapse; width: 100%; background: white; box-shadow: 0 2px 6px rgba(0,0,0,0.1); }
+        th, td { border: 1px solid #ddd; padding: 10px; text-align: center; }
+        th { background-color: #4CAF50; color: white; }
+        tr:nth-child(even) { background-color: #f2f2f2; }
+        tr:hover { background-color: #e6ffe6; }
+        .btn { padding: 5px 10px; margin: 2px; border: none; cursor: pointer; }
+        .btn-completar { background-color: #4CAF50; color: white; }
+        .btn-cancelar { background-color: #f44336; color: white; }
+        .btn-eliminar { background-color: #555; color: white; }
+        img { max-width: 60px; }
+    </style>
+</head>
+<body>
+<h2>🚖 TAXI EXPRESS SV - Panel de Viajes</h2>
+
+<table>
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Cliente</th>
+            <th>Conductor</th>
+            <th>Placa</th>
+            <th>Vehículo</th>
+            <th>Imagen</th>
+            <th>Origen</th>
+            <th>Destino</th>
+            <th>Precio</th>
+            <th>Pago</th>
+            <th>Estado</th>
+            <th>Fecha</th>
+            <th>Acciones</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr th:each="viaje : ${viajes}">
+            <td th:text="${viaje.id}"></td>
+            <td th:text="${viaje.cliente}"></td>
+            <td th:text="${viaje.conductor}"></td>
+            <td th:text="${viaje.placa}"></td>
+            <td th:text="${viaje.vehiculo}"></td>
+            <!-- ✅ Mostrar siempre carro.png -->
+            <td>
+                <img th:src="@{'/images/carro.png'}" alt="Vehículo"/>
+            </td>
+            <td th:text="${viaje.origen}"></td>
+            <td th:text="${viaje.destino}"></td>
+            <td th:text="${viaje.precio}"></td>
+            <td th:text="${viaje.formaPago}"></td>
+            <td th:text="${viaje.estado}"></td>
+            <td th:text="${viaje.fechaFormateada}"></td>
+            <td>
+                <form th:action="@{'/viaje/estado/' + ${viaje.id}}" method="post" style="display:inline;">
+                    <input type="hidden" name="estado" value="COMPLETADO"/>
+                    <button type="submit" class="btn btn-completar">Completar</button>
+                </form>
+                <form th:action="@{'/viaje/estado/' + ${viaje.id}}" method="post" style="display:inline;">
+                    <input type="hidden" name="estado" value="CANCELADO"/>
+                    <button type="submit" class="btn btn-cancelar">Cancelar</button>
+                </form>
+                <a th:href="@{'/viaje/eliminar/' + ${viaje.id}}" class="btn btn-eliminar">Eliminar</a>
+            </td>
+        </tr>
+    </tbody>
+</table>
+</body>
+</html>

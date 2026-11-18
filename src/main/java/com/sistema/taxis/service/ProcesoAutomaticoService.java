@@ -114,4 +114,11 @@ public class ProcesoAutomaticoService {
 
     }
 
+
+
+	public void ejecutarCierre() {
+		// TODO Auto-generated method stub
+		
+	}
+
 }

@@ -10,16 +10,21 @@ import org.springframework.web.socket.config.annotation.WebSocketMessageBrokerCo
 @EnableWebSocketMessageBroker
 public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
 
+    // Endpoint donde los clientes (panel.html) se conectan
     @Override
     public void registerStompEndpoints(StompEndpointRegistry registry) {
-        registry.addEndpoint("/gps")
-                .setAllowedOriginPatterns("*")
-                .withSockJS();
+        registry.addEndpoint("/gps") // 👈 URL de conexión WebSocket
+                .setAllowedOriginPatterns("*") // permite cualquier origen
+                .withSockJS(); // soporte para navegadores sin WebSocket nativo
     }
 
+    // Configuración del broker de mensajes
     @Override
     public void configureMessageBroker(MessageBrokerRegistry registry) {
+        // Prefijo para los canales de salida (suscripciones)
         registry.enableSimpleBroker("/topic");
+
+        // Prefijo para los mensajes que envían los clientes
         registry.setApplicationDestinationPrefixes("/app");
     }
 }

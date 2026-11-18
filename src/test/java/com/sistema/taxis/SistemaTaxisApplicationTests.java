@@ -1,16 +1,24 @@
 package com.sistema.taxis;
 
-import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import org.junit.jupiter.api.Test;
 
 class SistemaTaxisApplicationTests {
 
+    @Test
+    void applicationDebeCrearse() {
 
-@Test
-void pruebaBasica() {
-    assertTrue(true);
-}
+        SistemaTaxisApplication app =
+                new SistemaTaxisApplication();
 
+        assertNotNull(app);
+    }
 
+    @Test
+    void claseExiste() {
+
+        assertNotNull(
+                SistemaTaxisApplication.class);
+    }
 }

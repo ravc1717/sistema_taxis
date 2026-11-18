@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Sistema de Taxis</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 40px; }
+        h1 { color: #333; }
+        nav a { margin-right: 15px; text-decoration: none; color: #007bff; }
+        nav a:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+
+<h1>🚕 Bienvenido al Sistema de Taxis</h1>
+
+<nav>
+    <a th:href="@{/recorridos-viajes}">Ver recorridos de viajes</a>
+    <a th:href="@{/recorridos}">Ver lista de recorridos</a>
+</nav>
+
+<p>Selecciona una opción del menú para continuar.</p>
+
+</body>
+</html>

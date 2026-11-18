@@ -104,15 +104,13 @@
     <form
         id="formSolicitud"
         method="post"
-        th:action="@{/solicitar}">
+        th:action="@{/solicitud/guardar}">
 
 
         <!-- CSRF -->
 
         <input
             type="hidden"
-            th:name="${_csrf.parameterName}"
-            th:value="${_csrf.token}">
 
 
         <!-- ================================================= -->

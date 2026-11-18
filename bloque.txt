@@ -1,0 +1,48 @@
+
+        // =================================================
+        // VALIDAR ENVÍO
+        // =================================================
+
+        document
+            .getElementById("formSolicitud")
+            .addEventListener(
+                "submit",
+                function (event) {
+
+
+                    if (
+                        !coordenadasOrigen ||
+                        !coordenadasDestino
+                    ) {
+
+
+                        event.preventDefault();
+
+
+                        alert(
+                            "Espera a que se calcule la ruta antes de solicitar el taxi."
+                        );
+
+
+                        return;
+
+                    }
+
+
+                    clienteLat.value =
+                        coordenadasOrigen[0];
+
+                    clienteLng.value =
+                        coordenadasOrigen[1];
+
+                    destinoLat.value =
+                        coordenadasDestino[0];
+
+                    destinoLng.value =
+                        coordenadasDestino[1];
+
+
+                }
+            );
+
+

@@ -2,7 +2,9 @@
 package com.sistema.taxis.model;
 
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -18,61 +20,57 @@ public class Viaje {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Column(name = "cliente")
     private String cliente;
 
+    @Column(name = "origen")
     private String origen;
 
+    @Column(name = "destino")
     private String destino;
 
+    @Column(name = "conductor")
     private String conductor;
 
+    @Column(name = "precio")
     private double precio;
 
+    @Column(name = "placa")
     private String placa;
 
+    @Column(name = "vehiculo")
     private String vehiculo;
 
-    @jakarta.persistence.Column(name = "forma_pago", length = 30)
+    @Column(name = "forma_pago", length = 30)
     private String formaPago;
 
+    @Column(name = "estado")
     private String estado;
 
+    @Column(name = "fecha")
     private LocalDateTime fecha;
 
+    @Column(name = "origen_lat_lng", length = 50)
+    private String origenLatLng;
 
-    // ==========================================
-    // CONSTRUCTOR
-    // ==========================================
+    @Column(name = "destino_lat_lng", length = 50)
+    private String destinoLatLng;
 
     public Viaje() {
-
         this.estado = "PENDIENTE";
         this.fecha = LocalDateTime.now();
-
     }
-
-
-    // ==========================================
-    // PRE GUARDADO
-    // ==========================================
 
     @PrePersist
     public void prePersist() {
-
-        if (estado == null) {
+        if (estado == null || estado.isBlank()) {
             estado = "PENDIENTE";
         }
 
         if (fecha == null) {
             fecha = LocalDateTime.now();
         }
-
     }
-
-
-    // ==========================================
-    // ID
-    // ==========================================
 
     public Long getId() {
         return id;
@@ -82,11 +80,6 @@ public class Viaje {
         this.id = id;
     }
 
-
-    // ==========================================
-    // CLIENTE
-    // ==========================================
-
     public String getCliente() {
         return cliente;
     }
@@ -94,11 +87,6 @@ public class Viaje {
     public void setCliente(String cliente) {
         this.cliente = cliente;
     }
-
-
-    // ==========================================
-    // ORIGEN
-    // ==========================================
 
     public String getOrigen() {
         return origen;
@@ -108,11 +96,6 @@ public class Viaje {
         this.origen = origen;
     }
 
-
-    // ==========================================
-    // DESTINO
-    // ==========================================
-
     public String getDestino() {
         return destino;
     }
@@ -120,11 +103,6 @@ public class Viaje {
     public void setDestino(String destino) {
         this.destino = destino;
     }
-
-
-    // ==========================================
-    // CONDUCTOR
-    // ==========================================
 
     public String getConductor() {
         return conductor;
@@ -134,11 +112,6 @@ public class Viaje {
         this.conductor = conductor;
     }
 
-
-    // ==========================================
-    // PRECIO
-    // ==========================================
-
     public double getPrecio() {
         return precio;
     }
@@ -146,11 +119,6 @@ public class Viaje {
     public void setPrecio(double precio) {
         this.precio = precio;
     }
-
-
-    // ==========================================
-    // PLACA
-    // ==========================================
 
     public String getPlaca() {
         return placa;
@@ -160,11 +128,6 @@ public class Viaje {
         this.placa = placa;
     }
 
-
-    // ==========================================
-    // VEHICULO
-    // ==========================================
-
     public String getVehiculo() {
         return vehiculo;
     }
@@ -172,11 +135,6 @@ public class Viaje {
     public void setVehiculo(String vehiculo) {
         this.vehiculo = vehiculo;
     }
-
-
-    // ==========================================
-    // FORMA DE PAGO
-    // ==========================================
 
     public String getFormaPago() {
         return formaPago;
@@ -186,11 +144,6 @@ public class Viaje {
         this.formaPago = formaPago;
     }
 
-
-    // ==========================================
-    // ESTADO
-    // ==========================================
-
     public String getEstado() {
         return estado;
     }
@@ -198,11 +151,6 @@ public class Viaje {
     public void setEstado(String estado) {
         this.estado = estado;
     }
-
-
-    // ==========================================
-    // FECHA
-    // ==========================================
 
     public LocalDateTime getFecha() {
         return fecha;
@@ -212,4 +160,29 @@ public class Viaje {
         this.fecha = fecha;
     }
 
+    public String getFechaFormateada() {
+        if (fecha == null) {
+            return "";
+        }
+
+        return fecha.format(
+            DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm")
+        );
+    }
+
+    public String getOrigenLatLng() {
+        return origenLatLng;
+    }
+
+    public void setOrigenLatLng(String origenLatLng) {
+        this.origenLatLng = origenLatLng;
+    }
+
+    public String getDestinoLatLng() {
+        return destinoLatLng;
+    }
+
+    public void setDestinoLatLng(String destinoLatLng) {
+        this.destinoLatLng = destinoLatLng;
+    }
 }

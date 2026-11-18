@@ -1,907 +1,584 @@
-<!DOCTYPE html>
 
-<html lang="es"
-      xmlns:th="http://www.thymeleaf.org">
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
 
 <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-```
-<meta charset="UTF-8">
+    <title>Recorridos de Viajes | Taxi Express SV</title>
 
-<meta name="viewport"
-      content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet"
+          href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 
-<title>Taxi Express SV - Recorridos</title>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
-<link
-    href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
-    rel="stylesheet">
-
-<link
-    rel="stylesheet"
-    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-
-<script
-    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js">
-</script>
-
-<style>
-
-    * {
-        box-sizing: border-box;
-    }
-
-    body {
-        margin: 0;
-        background:
-            linear-gradient(
-                135deg,
-                #0f172a,
-                #172033,
-                #111827
-            );
-        min-height: 100vh;
-        font-family: Arial, Helvetica, sans-serif;
-        color: white;
-    }
-
-    .contenedor {
-        width: 96%;
-        max-width: 1550px;
-        margin: 20px auto 30px auto;
-    }
-
-    .titulo {
-        text-align: center;
-        font-size: 28px;
-        font-weight: bold;
-        margin-bottom: 4px;
-    }
-
-    .subtitulo {
-        text-align: center;
-        color: #cbd5e1;
-        margin-bottom: 20px;
-    }
-
-    .tabla-contenedor {
-        background: #1e293b;
-        border-radius: 12px;
-        overflow-x: auto;
-        box-shadow: 0 8px 30px rgba(0,0,0,.35);
-    }
-
-    table {
-        width: 100%;
-        border-collapse: collapse;
-        margin: 0;
-        font-size: 13px;
-    }
-
-    thead th {
-        background: #0f172a;
-        color: white;
-        padding: 9px 7px;
-        border: 1px solid #334155;
-        text-align: center;
-        white-space: nowrap;
-    }
-
-    tbody td {
-        padding: 7px 8px;
-        border: 1px solid #334155;
-        vertical-align: middle;
-    }
-
-    tbody tr {
-        height: 48px;
-    }
-
-    tbody tr:hover {
-        background: #273449;
-    }
-
-    .id {
-        width: 45px;
-        text-align: center;
-    }
-
-    .cliente {
-        min-width: 150px;
-    }
-
-    .conductor {
-        min-width: 190px;
-    }
-
-    .origen,
-    .destino {
-        min-width: 140px;
-    }
-
-    .pago {
-        min-width: 90px;
-        text-align: center;
-    }
-
-    .estado {
-        min-width: 115px;
-        text-align: center;
-    }
-
-    .acciones {
-        width: 100px;
-        text-align: center;
-    }
-
-    .estado-texto {
-        font-weight: bold;
-        font-size: 12px;
-    }
-
-    .pendiente {
-        color: #facc15;
-    }
-
-    .camino {
-        color: #38bdf8;
-    }
-
-    .finalizado {
-        color: #22c55e;
-    }
-
-    .rechazado {
-        color: #ef4444;
-    }
-
-    .btn-recorrido {
-        width: 38px;
-        height: 36px;
-        border: none;
-        border-radius: 7px;
-        background: #facc15;
-        color: #111827;
-        font-size: 23px;
-        font-weight: bold;
-        line-height: 1;
-        cursor: pointer;
-        transition: .15s ease;
-    }
-
-    .btn-recorrido:hover {
-        background: #fde047;
-        transform: scale(1.08);
-    }
-
-    .btn-recorrido:active {
-        transform: scale(.95);
-    }
-
-    .panel-ruta {
-        display: none;
-        margin-top: 18px;
-        background: #1e293b;
-        border-radius: 12px;
-        padding: 15px;
-        box-shadow: 0 8px 30px rgba(0,0,0,.35);
-    }
-
-    .panel-ruta.visible {
-        display: block;
-    }
-
-    .ruta-titulo {
-        font-size: 18px;
-        font-weight: bold;
-        margin-bottom: 12px;
-    }
-
-    .datos-ruta {
-        display: grid;
-        grid-template-columns: repeat(5, 1fr);
-        gap: 10px;
-    }
-
-    .dato {
-        background: #0f172a;
-        border-radius: 8px;
-        padding: 10px;
-        text-align: center;
-    }
-
-    .dato-label {
-        display: block;
-        color: #94a3b8;
-        font-size: 12px;
-        margin-bottom: 3px;
-    }
-
-    .dato-valor {
-        font-weight: bold;
-        font-size: 14px;
-    }
-
-    .mapa-contenedor {
-        margin-top: 15px;
-        background: #1e293b;
-        border-radius: 12px;
-        overflow: hidden;
-        box-shadow: 0 8px 30px rgba(0,0,0,.35);
-    }
-
-    .mapa-titulo {
-        padding: 12px 15px;
-        background: #0f172a;
-        font-weight: bold;
-    }
-
-    #map {
-        width: 100%;
-        height: 600px;
-    }
-
-    #mensaje {
-        margin-top: 10px;
-        color: #cbd5e1;
-        font-size: 13px;
-    }
-
-    @media (max-width: 1000px) {
-
-        .datos-ruta {
-            grid-template-columns: repeat(2, 1fr);
+    <style>
+        * {
+            box-sizing: border-box;
         }
 
-    }
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f5f7fa;
+            color: #222;
+        }
 
-    @media (max-width: 600px) {
+        h1 {
+            color: #123c69;
+            margin-bottom: 20px;
+        }
 
         .contenedor {
-            width: 98%;
-            margin-top: 10px;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
         }
 
-        .titulo {
-            font-size: 22px;
+        .tabla-contenedor {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            margin-bottom: 20px;
+            background: white;
+        }
+
+        th, td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: center;
+        }
+
+        th {
+            background-color: #123c69;
+            color: white;
+        }
+
+        tbody tr:nth-child(even) {
+            background-color: #f2f6fa;
+        }
+
+        tbody tr:hover {
+            background-color: #e6f0fa;
+        }
+
+        button {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 9px 14px;
+            cursor: pointer;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+
+        button:hover {
+            background-color: #0056b3;
+        }
+
+        button:disabled {
+            background-color: #888;
+            cursor: wait;
+        }
+
+        .btn-recuperar {
+            background-color: #198754;
+            padding: 12px 18px;
+        }
+
+        .btn-recuperar:hover {
+            background-color: #146c43;
+        }
+
+        #panelRuta {
+            margin-top: 20px;
+            border: 1px solid #ccc;
+            padding: 20px;
+            border-radius: 10px;
+            background-color: #fff;
+        }
+
+        #panelRuta h2 {
+            margin-top: 0;
+            color: #123c69;
+        }
+
+        .informacion {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 10px;
+        }
+
+        .dato {
+            padding: 10px;
+            background-color: #f2f6fa;
+            border-radius: 5px;
+        }
+
+        #mensaje {
+            padding: 12px;
+            border-radius: 5px;
+            background-color: #eef4ff;
+            color: #123c69;
+            overflow-wrap: anywhere;
         }
 
         #map {
             height: 500px;
+            width: 100%;
+            margin-top: 20px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            z-index: 1;
         }
 
-    }
+        .volver {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 10px 15px;
+            color: white;
+            background-color: #123c69;
+            text-decoration: none;
+            border-radius: 5px;
+        }
 
-</style>
-```
+        .volver:hover {
+            background-color: #0b2948;
+        }
 
+        .resultado {
+            padding: 12px;
+            margin: 15px 0;
+            background-color: #e8f5e9;
+            border: 1px solid #a5d6a7;
+            border-radius: 5px;
+            color: #1b5e20;
+        }
+
+        .advertencia {
+            padding: 12px;
+            margin: 15px 0;
+            background-color: #fff3cd;
+            border: 1px solid #ffecb5;
+            border-radius: 5px;
+            color: #664d03;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                margin: 10px;
+            }
+
+            .contenedor {
+                padding: 10px;
+            }
+
+            #map {
+                height: 380px;
+            }
+        }
+    </style>
 </head>
 
 <body>
 
 <div class="contenedor">
 
-```
-<h1 class="titulo">
-    🚖 Taxi Express SV
-</h1>
+    <h1>🚕 Recorridos de Viajes</h1>
 
-<div class="subtitulo">
-    Recorridos de carreras
-</div>
+    <!-- Recuperar coordenadas de viajes anteriores -->
+    <form th:action="@{/viaje/recuperar-coordenadas}"
+          method="post"
+          style="margin-bottom: 20px;">
 
+        <!-- Token de seguridad de Spring Security, si está habilitado -->
+        <input th:if="${_csrf != null}"
+               type="hidden"
+               th:name="${_csrf.parameterName}"
+               th:value="${_csrf.token}">
 
-<div class="tabla-contenedor">
+        <button type="submit" class="btn-recuperar">
+            Recuperar coordenadas de viajes existentes
+        </button>
 
-    <table>
+    </form>
 
-        <thead>
+    <!-- Resultado de la recuperación -->
+    <div class="resultado" th:if="${actualizados != null}">
+        <strong>Proceso finalizado.</strong>
+        <br>
+        Viajes actualizados:
+        <strong th:text="${actualizados}">0</strong>
+    </div>
 
-        <tr>
+    <div class="advertencia" th:if="${sinResolver != null && sinResolver > 0}">
+        Viajes que necesitan revisión:
+        <strong th:text="${sinResolver}">0</strong>.
+        Algunas direcciones no pudieron localizarse.
+        Comprueba las direcciones guardadas y la conexión a Internet.
+    </div>
 
-            <th class="id">ID</th>
+    <div class="tabla-contenedor">
 
-            <th class="cliente">
-                Cliente
-            </th>
+        <table>
 
-            <th class="conductor">
-                Conductor
-            </th>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Cliente</th>
+                    <th>Conductor</th>
+                    <th>Origen</th>
+                    <th>Destino</th>
+                    <th>Pago</th>
+                    <th>Estado</th>
+                    <th>Recorrido</th>
+                </tr>
+            </thead>
 
-            <th class="origen">
-                Origen
-            </th>
+            <tbody>
 
-            <th class="destino">
-                Destino
-            </th>
+                <tr th:each="viaje : ${viajes}">
 
-            <th class="pago">
-                Pago
-            </th>
+                    <td th:text="${viaje.id}">1</td>
 
-            <th class="estado">
-                Estado
-            </th>
+                    <td th:text="${viaje.cliente}">Cliente</td>
 
-            <th class="acciones">
-                Recorrido
-            </th>
+                    <td th:text="${viaje.conductor}">Conductor</td>
 
-        </tr>
+                    <td th:text="${viaje.origen}">Origen</td>
 
-        </thead>
+                    <td th:text="${viaje.destino}">Destino</td>
 
+                    <td th:text="${viaje.formaPago}">Efectivo</td>
 
-        <tbody>
+                    <td th:text="${viaje.estado}">PENDIENTE</td>
 
-        <tr
-            th:each="v : ${viajes}"
-            th:id="'fila-' + ${v.id}">
+                    <td>
+                        <button
+                            type="button"
+                            onclick="mostrarRecorrido(this)"
+                            th:attr="
+                                data-cliente=${viaje.cliente},
+                                data-conductor=${viaje.conductor},
+                                data-estado=${viaje.estado},
+                                data-origen=${viaje.origen},
+                                data-destino=${viaje.destino},
+                                data-origenlatlng=${viaje.origenLatLng},
+                                data-destinolatlng=${viaje.destinoLatLng}">
 
-            <td
-                class="id"
-                th:text="${v.id}">
-            </td>
+                            Ver recorrido
+                        </button>
+                    </td>
 
+                </tr>
 
-            <td
-                class="cliente"
-                th:text="${v.cliente}">
-            </td>
+                <tr th:if="${#lists.isEmpty(viajes)}">
+                    <td colspan="8">
+                        No hay viajes registrados.
+                    </td>
+                </tr>
 
+            </tbody>
 
-            <td
-                class="conductor"
-                th:text="${v.conductor}">
-            </td>
-
-
-            <td
-                class="origen"
-                th:text="${v.origen}">
-            </td>
-
-
-            <td
-                class="destino"
-                th:text="${v.destino}">
-            </td>
-
-
-            <td
-                class="pago"
-                th:text="${v.formaPago}">
-            </td>
-
-
-            <td class="estado">
-
-                <span
-                    class="estado-texto"
-                    th:text="${v.estado}"
-                    th:classappend="${
-                        v.estado == 'PENDIENTE'
-                        ? ' pendiente'
-                        :
-                        v.estado == 'EN CAMINO'
-                        ? ' camino'
-                        :
-                        v.estado == 'FINALIZADO'
-                        ? ' finalizado'
-                        :
-                        ' rechazado'
-                    }">
-                </span>
-
-            </td>
-
-
-            <td class="acciones">
-
-                <button
-                    type="button"
-                    class="btn-recorrido"
-                    title="Mostrar recorrido"
-
-                    th:data-id="${v.id}"
-
-                    th:data-cliente="${v.cliente}"
-
-                    th:data-conductor="${v.conductor}"
-
-                    th:data-origen="${v.origen}"
-
-                    th:data-destino="${v.destino}"
-
-                    th:data-estado="${v.estado}"
-
-                    onclick="mostrarRecorrido(this)">
-
-                    +
-
-                </button>
-
-            </td>
-
-        </tr>
-
-        </tbody>
-
-    </table>
-
-</div>
-
-
-<div
-    id="panelRuta"
-    class="panel-ruta">
-
-    <div class="ruta-titulo">
-
-        🚕 Carrera seleccionada:
-
-        <span id="numeroCarrera">
-            -
-        </span>
+        </table>
 
     </div>
 
+    <!-- Información del recorrido -->
+    <div id="panelRuta">
 
-    <div class="datos-ruta">
+        <h2>Información del recorrido</h2>
 
-        <div class="dato">
+        <div class="informacion">
 
-            <span class="dato-label">
-                Cliente
-            </span>
+            <div class="dato">
+                <strong>Cliente:</strong>
+                <span id="datoCliente">-</span>
+            </div>
 
-            <span
-                id="datoCliente"
-                class="dato-valor">
-                -
-            </span>
+            <div class="dato">
+                <strong>Conductor:</strong>
+                <span id="datoConductor">-</span>
+            </div>
 
-        </div>
+            <div class="dato">
+                <strong>Estado:</strong>
+                <span id="datoEstado">-</span>
+            </div>
 
+            <div class="dato">
+                <strong>Tiempo estimado:</strong>
+                <span id="datoTiempo">-</span>
+            </div>
 
-        <div class="dato">
-
-            <span class="dato-label">
-                Conductor
-            </span>
-
-            <span
-                id="datoConductor"
-                class="dato-valor">
-                -
-            </span>
-
-        </div>
-
-
-        <div class="dato">
-
-            <span class="dato-label">
-                📏 Distancia
-            </span>
-
-            <span
-                id="datoDistancia"
-                class="dato-valor">
-                -
-            </span>
+            <div class="dato">
+                <strong>Distancia:</strong>
+                <span id="datoDistancia">-</span>
+            </div>
 
         </div>
 
-
-        <div class="dato">
-
-            <span class="dato-label">
-                ⏱ Tiempo
-            </span>
-
-            <span
-                id="datoTiempo"
-                class="dato-valor">
-                -
-            </span>
-
-        </div>
-
-
-        <div class="dato">
-
-            <span class="dato-label">
-                Estado
-            </span>
-
-            <span
-                id="datoEstado"
-                class="dato-valor">
-                -
-            </span>
-
-        </div>
+        <p id="mensaje">
+            Selecciona un viaje para mostrar su recorrido.
+        </p>
 
     </div>
 
-
-    <div id="mensaje">
-
-        Selecciona una carrera para mostrar su recorrido.
-
-    </div>
-
-</div>
-
-
-<div class="mapa-contenedor">
-
-    <div class="mapa-titulo">
-
-        🗺️ Recorrido del taxi
-
-    </div>
-
+    <!-- Mapa -->
     <div id="map"></div>
 
-</div>
-```
+    <a class="volver" th:href="@{/viaje/panel}">
+        Volver al panel
+    </a>
 
 </div>
 
 <script>
 
-let map;
+    // Mapa centrado en San Salvador.
+    const map = L.map('map').setView([13.6929, -89.2182], 12);
 
-let marcadorOrigen = null;
-let marcadorDestino = null;
-let marcadorTaxi = null;
-let lineaRuta = null;
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; OpenStreetMap'
+    }).addTo(map);
 
+    let rutaLayer = null;
+    let markerOrigen = null;
+    let markerDestino = null;
+    let solicitudActual = 0;
 
-/* ==========================================
-   INICIAR MAPA
-========================================== */
+    // Eliminar los marcadores y las rutas anteriores.
+    function limpiarMapa() {
 
-document.addEventListener("DOMContentLoaded", function () {
-
-    map = L.map("map").setView(
-        [13.6929, -89.2182],
-        13
-    );
-
-
-    L.tileLayer(
-        "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
-        {
-            maxZoom: 19,
-            attribution: "&copy; OpenStreetMap"
+        if (rutaLayer) {
+            map.removeLayer(rutaLayer);
+            rutaLayer = null;
         }
-    ).addTo(map);
 
-});
+        if (markerOrigen) {
+            map.removeLayer(markerOrigen);
+            markerOrigen = null;
+        }
 
-
-/* ==========================================
-   MOSTRAR RECORRIDO
-========================================== */
-
-function mostrarRecorrido(boton) {
-
-    const id =
-        boton.dataset.id;
-
-    const cliente =
-        boton.dataset.cliente || "-";
-
-    const conductor =
-        boton.dataset.conductor || "-";
-
-    const origen =
-        boton.dataset.origen || "-";
-
-    const destino =
-        boton.dataset.destino || "-";
-
-    const estado =
-        boton.dataset.estado || "-";
-
-
-    document.getElementById(
-        "panelRuta"
-    ).classList.add("visible");
-
-
-    document.getElementById(
-        "numeroCarrera"
-    ).textContent = id;
-
-
-    document.getElementById(
-        "datoCliente"
-    ).textContent = cliente;
-
-
-    document.getElementById(
-        "datoConductor"
-    ).textContent = conductor;
-
-
-    document.getElementById(
-        "datoEstado"
-    ).textContent = estado;
-
-
-    document.getElementById(
-        "mensaje"
-    ).textContent =
-        "Origen: " +
-        origen +
-        " → Destino: " +
-        destino;
-
-
-    limpiarMapa();
-
-
-    buscarCoordenadas(
-        origen,
-        destino
-    );
-
-}
-
-
-/* ==========================================
-   LIMPIAR MAPA
-========================================== */
-
-function limpiarMapa() {
-
-    if (marcadorOrigen) {
-
-        map.removeLayer(
-            marcadorOrigen
-        );
-
-        marcadorOrigen = null;
-
+        if (markerDestino) {
+            map.removeLayer(markerDestino);
+            markerDestino = null;
+        }
     }
 
+    // Validar el formato latitud,longitud.
+    function convertirCoordenadas(valor) {
 
-    if (marcadorDestino) {
+        if (!valor ||
+            valor === "null" ||
+            valor === "undefined") {
+            return null;
+        }
 
-        map.removeLayer(
-            marcadorDestino
-        );
+        const partes = valor.split(",");
 
-        marcadorDestino = null;
+        if (partes.length !== 2) {
+            return null;
+        }
 
+        const lat = Number(partes[0].trim());
+        const lon = Number(partes[1].trim());
+
+        if (!Number.isFinite(lat) ||
+            !Number.isFinite(lon)) {
+            return null;
+        }
+
+        if (Math.abs(lat) > 90 ||
+            Math.abs(lon) > 180) {
+            return null;
+        }
+
+        return [lat, lon];
     }
 
+    // Mostrar el recorrido del viaje seleccionado.
+    async function mostrarRecorrido(boton) {
 
-    if (marcadorTaxi) {
+        const numeroSolicitud = ++solicitudActual;
 
-        map.removeLayer(
-            marcadorTaxi
-        );
+        const cliente =
+            boton.getAttribute("data-cliente") || "-";
 
-        marcadorTaxi = null;
+        const conductor =
+            boton.getAttribute("data-conductor") || "-";
 
-    }
+        const estado =
+            boton.getAttribute("data-estado") || "-";
 
+        const origenTexto =
+            boton.getAttribute("data-origen") || "";
 
-    if (lineaRuta) {
+        const destinoTexto =
+            boton.getAttribute("data-destino") || "";
 
-        map.removeLayer(
-            lineaRuta
-        );
+        const origenLatLng =
+            boton.getAttribute("data-origenlatlng");
 
-        lineaRuta = null;
+        const destinoLatLng =
+            boton.getAttribute("data-destinolatlng");
 
-    }
+        document.getElementById("datoCliente").textContent = cliente;
+        document.getElementById("datoConductor").textContent = conductor;
+        document.getElementById("datoEstado").textContent = estado;
+        document.getElementById("datoTiempo").textContent = "-";
+        document.getElementById("datoDistancia").textContent = "-";
 
-}
+        const mensaje = document.getElementById("mensaje");
 
+        limpiarMapa();
 
-/* ==========================================
-   BUSCAR COORDENADAS
-========================================== */
+        const origen = convertirCoordenadas(origenLatLng);
+        const destino = convertirCoordenadas(destinoLatLng);
 
-async function buscarCoordenadas(
-    origen,
-    destino
-) {
+        // Si faltan coordenadas, informar al usuario.
+        if (!origen || !destino) {
 
-    try {
-
-        const origenCoords =
-            await geocodificar(origen);
-
-        const destinoCoords =
-            await geocodificar(destino);
-
-
-        if (!origenCoords ||
-            !destinoCoords) {
-
-            document.getElementById(
-                "mensaje"
-            ).textContent =
-                "No se pudieron localizar el origen o destino.";
+            mensaje.textContent =
+                "Este viaje no tiene coordenadas válidas guardadas. " +
+                "Presiona 'Recuperar coordenadas de viajes existentes' " +
+                "y vuelve a seleccionar el viaje.";
 
             return;
-
         }
 
-
-        marcadorOrigen =
-            L.marker(origenCoords)
+        // Mostrar los marcadores.
+        markerOrigen = L.marker(origen)
             .addTo(map)
-            .bindPopup(
-                "📍 Origen<br>" +
-                origen
-            );
+            .bindPopup("Origen: " + origenTexto);
 
-
-        marcadorDestino =
-            L.marker(destinoCoords)
+        markerDestino = L.marker(destino)
             .addTo(map)
-            .bindPopup(
-                "🏁 Destino<br>" +
-                destino
-            );
+            .bindPopup("Destino: " + destinoTexto);
 
-
-        await calcularRuta(
-            origenCoords,
-            destinoCoords
+        map.fitBounds(
+            L.latLngBounds(origen, destino).pad(0.2),
+            { maxZoom: 15 }
         );
 
-    }
-    catch (error) {
+        // No solicitar una ruta si ambas coordenadas son iguales.
+        if (origen[0] === destino[0] &&
+            origen[1] === destino[1]) {
 
-        console.error(error);
+            mensaje.textContent =
+                "El origen y el destino tienen las mismas coordenadas.";
 
-        document.getElementById(
-            "mensaje"
-        ).textContent =
-            "Error al calcular el recorrido.";
+            return;
+        }
 
-    }
+        mensaje.textContent = "Calculando recorrido...";
 
-}
+        const textoOriginal = boton.textContent;
 
+        boton.disabled = true;
+        boton.textContent = "Calculando...";
 
-/* ==========================================
-   GEOCODIFICAR
-========================================== */
+        try {
 
-async function geocodificar(texto) {
+            // OSRM requiere el orden longitud,latitud.
+            const origenLonLat = `${origen[1]},${origen[0]}`;
+            const destinoLonLat = `${destino[1]},${destino[0]}`;
 
-    const url =
-        "https://nominatim.openstreetmap.org/search?format=json&limit=1&q=" +
-        encodeURIComponent(
-            texto + ", El Salvador"
-        );
+            const url =
+                `https://router.project-osrm.org/route/v1/driving/` +
+                `${origenLonLat};${destinoLonLat}` +
+                `?overview=full&geometries=geojson`;
 
+            const respuesta = await fetch(url);
 
-    const respuesta =
-        await fetch(url, {
-            headers: {
-                "Accept-Language": "es"
+            if (!respuesta.ok) {
+                throw new Error(
+                    "Error HTTP del servicio de rutas: " +
+                    respuesta.status
+                );
             }
-        });
 
+            const data = await respuesta.json();
 
-    const datos =
-        await respuesta.json();
+            // Evitar que una consulta anterior reemplace la actual.
+            if (numeroSolicitud !== solicitudActual) {
+                return;
+            }
 
+            if (data.code !== "Ok" ||
+                !data.routes ||
+                data.routes.length === 0) {
 
-    if (!datos.length) {
+                mensaje.textContent =
+                    "No se encontró una ruta entre esos puntos. " +
+                    "Los marcadores permanecen visibles.";
 
-        return null;
+                return;
+            }
 
-    }
+            const ruta = data.routes[0];
 
+            const coordenadasRuta =
+                ruta.geometry.coordinates.map(function(coordenada) {
+                    return [coordenada[1], coordenada[0]];
+                });
 
-    return [
-        parseFloat(datos[0].lat),
-        parseFloat(datos[0].lon)
-    ];
+            rutaLayer = L.polyline(coordenadasRuta, {
+                color: "#007bff",
+                weight: 6,
+                opacity: 0.85
+            }).addTo(map);
 
-}
+            map.fitBounds(rutaLayer.getBounds(), {
+                padding: [30, 30]
+            });
 
+            document.getElementById("datoTiempo").textContent =
+                (ruta.duration / 60).toFixed(1) + " min";
 
-/* ==========================================
-   CALCULAR RUTA
-========================================== */
+            document.getElementById("datoDistancia").textContent =
+                (ruta.distance / 1000).toFixed(2) + " km";
 
-async function calcularRuta(
-    origen,
-    destino
-) {
+            mensaje.textContent =
+                "Recorrido mostrado correctamente en el mapa.";
 
-    const url =
-        "https://router.project-osrm.org/route/v1/driving/" +
-        origen[1] + "," + origen[0] +
-        ";" +
-        destino[1] + "," + destino[0] +
-        "?overview=full&geometries=geojson";
+        } catch (error) {
 
+            console.error("Error al calcular el recorrido:", error);
 
-    const respuesta =
-        await fetch(url);
+            if (numeroSolicitud === solicitudActual) {
 
+                mensaje.textContent =
+                    "No fue posible calcular la ruta. Comprueba " +
+                    "tu conexión a Internet. Los marcadores de " +
+                    "origen y destino permanecen visibles.";
+            }
 
-    const datos =
-        await respuesta.json();
+        } finally {
 
-
-    if (
-        !datos.routes ||
-        !datos.routes.length
-    ) {
-
-        return;
-
-    }
-
-
-    const ruta =
-        datos.routes[0];
-
-
-    lineaRuta =
-        L.geoJSON(
-            ruta.geometry
-        ).addTo(map);
-
-
-    const distanciaKm =
-        (
-            ruta.distance / 1000
-        ).toFixed(2);
-
-
-    const minutos =
-        Math.round(
-            ruta.duration / 60
-        );
-
-
-    document.getElementById(
-        "datoDistancia"
-    ).textContent =
-        distanciaKm + " km";
-
-
-    document.getElementById(
-        "datoTiempo"
-    ).textContent =
-        minutos + " min";
-
-
-    map.fitBounds(
-        lineaRuta.getBounds(),
-        {
-            padding: [30, 30]
+            if (numeroSolicitud === solicitudActual) {
+                boton.disabled = false;
+                boton.textContent = textoOriginal;
+            }
         }
-    );
+    }
 
+    // Corregir el tamaño del mapa al terminar de cargar la página.
+    window.addEventListener("load", function() {
 
-    document.getElementById(
-        "mensaje"
-    ).textContent =
-        "Recorrido calculado correctamente.";
+        setTimeout(function() {
+            map.invalidateSize();
+        }, 200);
 
-}
+    });
 
 </script>
 
 </body>
-
 </html>
